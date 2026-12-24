@@ -214,7 +214,7 @@ body.present .hint-present{display:block}
   <details>
     <summary>Como ler este painel</summary>
     <dl>
-      <dt>Meta</dt><dd>Objetivo do mês, definido pelo time. A marca azul-marinho na barra mostra onde ela está.</dd>
+      <dt>Meta</dt><dd>Objetivo do mês, definido pelo time. A marca azul-marinho na barra mostra onde ela está. Em contratos de origem Marketing, a meta do 4º trimestre de 2026 é 51 (17 por mês). Dezembro mostra 20 porque inclui 3 para recuperar outubro e novembro, sem mudar os 51.</dd>
       <dt>Ritmo</dt><dd>Quanto o mês deve fechar se o ritmo de até agora continuar (resultado ÷ dias passados × dias do mês). Aparece só no mês em andamento, como a parte listrada da barra.</dd>
       <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
       <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
@@ -260,6 +260,23 @@ const DEF={
   ]},
 };
 
+/* Metas de contratos de origem Marketing por trimestre.
+   A meta do trimestre é fixa: NÃO é a soma das metas mostradas em cada mês.
+   Em mesRecuperacao, a meta do mês inclui o que faltou nos meses anteriores do trimestre. */
+const METAS_TRI={'2026-4':{meta:51,mesRecuperacao:{12:20}}};
+const triDe=m=>Math.ceil(m/3);
+const metaTri=(fk,k,m)=>fk==='comercial'&&k.id==='contratos'?METAS_TRI[ANO+'-'+triDe(m)]||null:null;
+function triResumo(fk,k,m){
+  const c=metaTri(fk,k,m);if(!c)return null;
+  const ini=(triDe(m)-1)*3+1;let real=0;
+  for(let i=ini;i<=m;i++)real+=valor(fk,k,i).real||0;
+  return{n:triDe(m),ini,fim:m,real,meta:c.meta,falta:Math.max(0,c.meta-real)};
+}
+function triTxt(t){
+  const per=t.ini===t.fim?MES3[t.ini-1]:MES3[t.ini-1]+' a '+MES3[t.fim-1];
+  return `${t.n}º trimestre (${per}): <b class="num">${fmt(t.real)}</b> de <b class="num">${fmt(t.meta)}</b> · <b>${pct(t.real/t.meta)}</b> da meta`;
+}
+
 function row(frente,metrica,mes){return D.base.find(r=>r.ano===ANO&&r.mes===mes&&r.frente===frente&&r.metrica===metrica)}
 function diasNoMes(m){return new Date(ANO,m,0).getDate()}
 function emAndamento(m){return DATA_DIA&&DATA_DIA.ano===ANO&&DATA_DIA.mes===m&&DATA_DIA.dia<diasNoMes(m)}
@@ -267,10 +284,14 @@ function emAndamento(m){return DATA_DIA&&DATA_DIA.ano===ANO&&DATA_DIA.mes===m&&D
 function valor(fk,k,mes){
   const f=DEF[fk].frente;
   const parts=k.parts.map(([met,lbl])=>{const r=row(f,met,mes)||{};return{lbl:lbl||met,real:r.real??null,meta:r.meta??null}});
-  const reals=parts.map(p=>p.real), metas=parts.map(p=>p.meta);
+  const tri=metaTri(fk,k,mes);
+  const metas=parts.map(p=>p.meta), reals=parts.map(p=>p.real);
+  if(tri) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
   const real=reals.every(v=>v==null)?null:reals.reduce((a,v)=>a+(v||0),0);
-  const metaFaltando=metas.some(v=>v==null)&&metas.some(v=>v!=null);
-  const meta=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
+  const metaFaltando=!tri&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
+  const metaBase=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
+  const meta=tri?.mesRecuperacao?.[mes]??metaBase;
+  const recup=meta!=null&&metaBase!=null?meta-metaBase:0;
   const and=emAndamento(mes);
   const proj=(and&&real!=null)?real/DATA_DIA.dia*diasNoMes(mes):real;
   const ref=and?proj:real;
@@ -286,7 +307,7 @@ function valor(fk,k,mes){
     const cref=and?cp:cr, crat=(cm&&cref!=null)?cref/cm:null;
     cmp={lbl:ps.map(p=>p.lbl).join(' + '),real:cr,meta:cm,proj:cp,and,ratio:crat,st:crat==null?'none':crat>=1?'good':crat>=.85?'warn':'bad',parts:ps,metaFaltando:false};
   }
-  return{real,meta,proj,and,ratio,st,parts,metaFaltando,cmp};
+  return{real,meta,metaBase,recup,proj,and,ratio,st,parts,metaFaltando,cmp};
 }
 function statusTxt(v){
   if(v.real==null) return['none','○','Sem dado ainda'];
@@ -322,7 +343,8 @@ function noteTxt(v,k,pre=''){
 }
 
 function kpiCard(fk,k){
-  const v=valor(fk,k,MES), c=v, s=v.cmp;
+  const v=valor(fk,k,MES), c=v, s=v.cmp, t=triResumo(fk,k,MES);
+  const triHtml=t?`${v.recup>0?`<p class="note muted">Meta do mês: ${fmt(v.metaBase)} + ${fmt(v.recup)} para recuperar os meses anteriores do trimestre.</p>`:''}<p class="note">${triTxt(t)}${t.falta?`. Faltam <b class="num">${fmt(t.falta)}</b>.`:'.'}</p>`:'';
   const split=k.parts.length>1?`<div class="split">${v.parts.map(p=>`<div><small>${esc(p.lbl)}</small><b class="num">${fmt(p.real)}</b>${p.meta!=null?` <em class="num">/ ${fmt(p.meta)}</em>`:''}</div>`).join('')}</div>`:'';
   return `<article class="card kpi">
     <div class="card-head"><div><h3>${k.label}</h3><p class="sub">${k.sub}</p></div>${pill(c)}</div>
@@ -330,7 +352,7 @@ function kpiCard(fk,k){
     <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
     ${bullet(c)}
     <div class="legend"><span><i class="sw real"></i>Resultado</span>${c.and?'<span><i class="sw proj"></i>Ritmo até o fim do mês</span>':''}${c.meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
-    ${noteTxt(c,k)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${split}</article>`;
+    ${noteTxt(c,k)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}</article>`;
 }
 
 /* ---------- Manchetes (copy) ---------- */
@@ -366,9 +388,9 @@ function renderResumo(){
     dek=`Destaque: ${t.k.label} de ${DEF[t.fk].nome} em ${pct(t.v.ratio)} da meta. Ponto de atenção: ${b.k.label} de ${DEF[b.fk].nome} em ${pct(b.v.ratio)}.`+(and?` Projeções com dados até o dia ${DATA_DIA.dia}.`:'');
   }
   const cards=['site','comercial','expansao'].map(fk=>{
-    const rows=DEF[fk].kpis.map(k=>{const v0=valor(fk,k,MES),v=v0;const[c,i,t]=statusTxt(v);
+    const rows=DEF[fk].kpis.map(k=>{const v0=valor(fk,k,MES),v=v0,tr=triResumo(fk,k,MES);const[c,i,t]=statusTxt(v);
       return `<div class="row"><span class="lbl">${k.label}</span><span class="val"><b class="num">${fmt(v.real)}</b>${v.meta!=null?` <span class="num" style="color:var(--muted)">/ ${fmt(v.meta)}</span>`:''}</span>
-      ${bullet(v,'mini')}<span class="st"><span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}${v.ratio!=null?' · '+pct(v.ratio):''}</span></span></div>`}).join('');
+      ${bullet(v,'mini')}<span class="st"><span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}${v.ratio!=null?' · '+pct(v.ratio):''}</span></span>${tr?`<span class="st">${triTxt(tr)}</span>`:''}</div>`}).join('');
     return `<article class="card front-card"><h3>${DEF[fk].nome}<a href="#${fk}" data-go="${fk}">Ver detalhes →</a></h3>${rows}</article>`}).join('');
   document.getElementById('s-resumo').innerHTML=`<h2 class="headline">${esc(h)}</h2><p class="dek">${esc(dek)}</p><div class="grid g3">${cards}</div>
   <div class="section-title"><h2>Funil do mês</h2><p>Quanto de cada etapa avança para a próxima</p></div>
