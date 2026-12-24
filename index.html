@@ -214,7 +214,7 @@ body.present .hint-present{display:block}
   <details>
     <summary>Como ler este painel</summary>
     <dl>
-      <dt>Meta</dt><dd>Objetivo do mês, definido pelo time. A marca azul-marinho na barra mostra onde ela está. Em contratos de origem Marketing, a meta do 4º trimestre de 2026 é 51 (17 por mês). Dezembro mostra 20 porque inclui 3 para recuperar outubro e novembro, sem mudar os 51.</dd>
+      <dt>Meta</dt><dd>Objetivo do mês, definido pelo time. A marca azul-marinho na barra mostra onde ela está. Em contratos de origem Marketing, a meta do 4º trimestre de 2026 é 51 (17 por mês). Dezembro mostra 21 porque inclui 4 para recuperar outubro e novembro, sem mudar os 51.</dd>
       <dt>Ritmo</dt><dd>Quanto o mês deve fechar se o ritmo de até agora continuar (resultado ÷ dias passados × dias do mês). Aparece só no mês em andamento, como a parte listrada da barra.</dd>
       <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
       <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
@@ -263,7 +263,7 @@ const DEF={
 /* Metas de contratos de origem Marketing por trimestre.
    A meta do trimestre é fixa: NÃO é a soma das metas mostradas em cada mês.
    Em mesRecuperacao, a meta do mês inclui o que faltou nos meses anteriores do trimestre. */
-const METAS_TRI={'2026-4':{meta:51,mesRecuperacao:{12:20}}};
+const METAS_TRI={'2026-4':{meta:51,mesRecuperacao:{12:21}}};
 const triDe=m=>Math.ceil(m/3);
 const metaTri=(fk,k,m)=>fk==='comercial'&&k.id==='contratos'?METAS_TRI[ANO+'-'+triDe(m)]||null:null;
 function triResumo(fk,k,m){
