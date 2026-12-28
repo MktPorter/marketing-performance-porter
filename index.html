@@ -219,7 +219,7 @@ body.present .hint-present{display:block}
       <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
       <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
       <dt>Cliques</dt><dd>Sessões no site vindas de todos os canais (pago, orgânico, direto e outros), no GA4.</dd>
-      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, direto, indicação e outros canais sem mídia.</dd>
+      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
       <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4.</dd>
@@ -249,8 +249,8 @@ const DEF={
     {id:'cliques',label:'Cliques',sub:'Sessões vindas de todos os canais',parts:[['Cliques (todos os canais)']]},
   ]},
   comercial:{nome:'Comercial',frente:'Comercial',kpis:[
-    {id:'mql',label:'MQL',sub:'Leads qualificados pelo marketing',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico']]},
-    {id:'sql',label:'SQL',sub:'Leads aceitos pelo time comercial',parts:[['SQL pago','Pago'],['SQL orgânico','Orgânico']]},
+    {id:'mql',label:'MQL',sub:'Leads qualificados pelo marketing',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico'],['MQL sem rastro','Sem origem',true]]},
+    {id:'sql',label:'SQL',sub:'Leads aceitos pelo time comercial',parts:[['SQL pago','Pago'],['SQL orgânico','Orgânico'],['SQL sem rastro','Sem origem',true]]},
     {id:'contratos',label:'Contratos',sub:'Fechados no mês, sem reabertura',parts:[['Contratos Inbound','Inbound'],['Contratos Eventos','Eventos'],['Contratos Embaixadores','Embaixadores']]},
   ]},
   expansao:{nome:'Expansão',frente:'Expansão',kpis:[
@@ -283,9 +283,9 @@ function emAndamento(m){return DATA_DIA&&DATA_DIA.ano===ANO&&DATA_DIA.mes===m&&D
 
 function valor(fk,k,mes){
   const f=DEF[fk].frente;
-  const parts=k.parts.map(([met,lbl])=>{const r=row(f,met,mes)||{};return{lbl:lbl||met,real:r.real??null,meta:r.meta??null}});
+  const parts=k.parts.map(([met,lbl,semMeta])=>{const r=row(f,met,mes)||{};return{lbl:lbl||met,semMeta,real:r.real??null,meta:r.meta??null}}).filter(p=>!p.semMeta||p.real!=null); // "Sem origem" soma no resultado, não tem meta própria e some nos meses sem esse dado
   const tri=metaTri(fk,k,mes);
-  const metas=parts.map(p=>p.meta), reals=parts.map(p=>p.real);
+  const metas=parts.filter(p=>!p.semMeta).map(p=>p.meta), reals=parts.map(p=>p.real);
   if(tri) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
   const real=reals.every(v=>v==null)?null:reals.reduce((a,v)=>a+(v||0),0);
   const metaFaltando=!tri&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
