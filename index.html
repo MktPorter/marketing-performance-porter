@@ -226,7 +226,7 @@ body.present .hint-present{display:block}
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
       <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
-      <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027).</dd>
+      <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027). Receita: Blueticket (bruta) e planilha de vendas de embaixadores, franqueados e flags.</dd>
     </dl>
   </details>
 </main>
@@ -559,6 +559,21 @@ function renderIngressos(){
   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos acumulados por dias até o evento, edições de 2025, 2026 e 2027">${s}</svg>
   <div class="legend" style="margin-top:6px">${[2027,2026,2025].map(a=>`<span><i class="sw" style="background:${EDICOES[a].cor}"></i>${a}</span>`).join('')}</div></article>`;
 
+  /* Receita de 2027: itens "Categoria: Canal" do grupo receita; a quantidade vem do canal de mesmo nome */
+  const brl=v=>v==null?'—':'R$\u00a0'+fmt(v);
+  const CATS=[['Blueticket','Vendas na Blueticket','#245ebc'],['Boletos','Boletos','#009eff']];
+  const recs=g('receita').map(q=>{const p=q.item.indexOf(': ');const canal=q.item.slice(p+2);return{cat:q.item.slice(0,p),canal,valor:q.valor||0,qtd:(canais.find(c=>c.item===canal)||{}).valor||0}});
+  const recCat=CATS.map(([k,nome,cor])=>{const l=recs.filter(q=>q.cat===k);return{k,nome,cor,l,valor:l.reduce((a,q)=>a+q.valor,0),qtd:l.reduce((a,q)=>a+q.qtd,0)}}), recTot=recCat.reduce((a,c)=>a+c.valor,0);
+  const linR=(n,q,v,forte)=>`<tr${forte?' style="font-weight:600;background:var(--porter-10)"':''}><td${forte?'':' style="padding-left:26px"'}>${n}</td><td class="r num">${fmt(q)}</td><td class="r num">${brl(v)}</td><td class="r num">${pct1(v/recTot)}</td><td class="r num">${q?brl(v/q):'—'}</td></tr>`;
+  const receita=!recTot?'':`<div class="section-title"><h2>Receita de 2027</h2><p>Valor vendido, por categoria</p></div>
+  <article class="card kpi"><div class="card-head"><div><h3>Receita total</h3><p class="sub">Vendas na Blueticket e boletos, até ${fmtDt(dt)}</p></div></div>
+  <div class="big num">${brl(recTot)}</div><div class="of">em <b class="num">${fmt(recCat.reduce((a,c)=>a+c.qtd,0))}</b> ingressos, média de <b class="num">${brl(recTot/recCat.reduce((a,c)=>a+c.qtd,0))}</b> por ingresso</div>
+  <div class="stack" style="margin:16px 0 8px" role="img" aria-label="${recCat.map(c=>c.nome+' '+brl(c.valor)).join(', ')}">${recCat.map(c=>c.valor?`<div style="width:${c.valor/recTot*100}%;background:${c.cor}" data-tip="<b>${c.nome}</b><br>${brl(c.valor)} (${pct1(c.valor/recTot)})"></div>`:'').join('')}</div>
+  <div class="legend" style="margin-bottom:12px">${recCat.map(c=>`<span><i class="sw" style="background:${c.cor}"></i>${c.nome}: ${brl(c.valor)}</span>`).join('')}</div>
+  <div style="overflow-x:auto"><table style="min-width:560px"><thead><tr><th>Categoria</th><th class="r">Ingressos</th><th class="r">Receita</th><th class="r">Participação</th><th class="r">Média por ingresso</th></tr></thead><tbody>
+  ${recCat.map(c=>linR(`<span class="dot" style="background:${c.cor}"></span>${c.nome}`,c.qtd,c.valor,true)+c.l.map(q=>linR(esc(q.canal),q.qtd,q.valor)).join('')).join('')}</tbody></table></div>
+  <p class="note muted">Na Blueticket, o valor é bruto, sem descontar a taxa da plataforma. Boletos são os ingressos cobrados direto pela Porter, inclusive por Pix ou link de cartão, e contam o valor vendido, com parcelas ainda a receber.</p></article>`;
+
   /* Pagos, faturados por fora e gratuitos */
   const PARTES=[['plataforma','Pagos na plataforma','#245ebc'],['fora','Faturados por fora','#009eff'],['gratis','Gratuitos','#b7b7b7']];
   const linC=(ano,sub,c)=>{const t=c.plataforma+c.fora+c.gratis,pg=c.plataforma+c.fora;
@@ -597,8 +612,9 @@ function renderIngressos(){
   <div class="grid g3">${card27}${cardAnt(2026)}${cardAnt(2025)}</div>
   <div class="section-title"><h2>2025, 2026 e 2027 lado a lado</h2><p>Comparação pela contagem regressiva até cada evento</p></div>${grafico}
   <div class="grid g2" style="margin-top:16px">${tabela}${ritmo}</div>
+  ${receita}
   ${composicao}
-  <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos, sem valores</p></div>
+  <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos</p></div>
   <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}<p class="note muted">Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket, que nesses dias foi divulgado só para os participantes.</p></article>
   ${tt?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">${tt===tot?'Todos os ingressos vendidos':`Tipo conhecido de ${fmt(tt)} ingressos`}</p></div></div>${barra(tipos,tt,'Ingressos por tipo')}${tab('Tipo',tipos,tt)}</article>`:''}</div>`;
 }
