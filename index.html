@@ -202,6 +202,7 @@ body.present .hint-present{display:block}
     <button class="tab" role="tab" data-tab="site">Site</button>
     <button class="tab" role="tab" data-tab="comercial">Comercial</button>
     <button class="tab" role="tab" data-tab="expansao">Expansão</button>
+    <button class="tab" role="tab" data-tab="ingressos">Ingressos</button>
   </nav>
 </header>
 
@@ -210,6 +211,7 @@ body.present .hint-present{display:block}
   <section id="s-site" data-tab="site" hidden></section>
   <section id="s-comercial" data-tab="comercial" hidden></section>
   <section id="s-expansao" data-tab="expansao" hidden></section>
+  <section id="s-ingressos" data-tab="ingressos" hidden></section>
 
   <details>
     <summary>Como ler este painel</summary>
@@ -222,6 +224,7 @@ body.present .hint-present{display:block}
       <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
+      <dt>Ingressos</dt><dd>Porter Summit 2027, em 13/11/2027. Soma as vendas pela plataforma da Blueticket e as registradas na planilha de vendas de embaixadores, franqueados e flags. A meta é de participantes no total; a de pagantes ainda será definida. Esta aba mostra o acumulado e não muda com o seletor de mês.</dd>
       <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4.</dd>
     </dl>
   </details>
@@ -233,7 +236,7 @@ body.present .hint-present{display:block}
 <script>
 const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const TABS=['resumo','site','comercial','expansao'];
+const TABS=['resumo','site','comercial','expansao','ingressos'];
 const nf=new Intl.NumberFormat('pt-BR');
 const fmt=v=>v==null?'—':nf.format(Math.round(v));
 const pct=v=>v==null?'—':Math.round(v*100)+'%';
@@ -481,6 +484,36 @@ function renderFrente(fk){
   document.getElementById('s-'+fk).innerHTML=html;
 }
 
+/* ---------- Ingressos (Porter Summit 2027) ---------- */
+const SUMMIT={nome:'Porter Summit 2027',evento:'2027-11-13'};
+const COR_CANAL=['#191248','#245ebc','#009eff','#7cdcff'];
+function renderIngressos(){
+  const el=document.getElementById('s-ingressos'), rs=D.ingressos||[];
+  if(!rs.length){el.innerHTML=`<h2 class="headline">Ingressos do ${SUMMIT.nome}</h2><p class="empty">Os números de ingressos ainda não entraram na base.</p>`;return}
+  const dt=rs.map(r=>r.data).sort().pop(), hoje=rs.filter(r=>r.data===dt);
+  const g=n=>hoje.filter(r=>r.grupo===n);
+  const canais=g('canal'), tipos=g('tipo'), tot=canais.reduce((a,r)=>a+(r.valor||0),0);
+  const meta=(g('meta')[0]||{}).valor||null, falta=meta?Math.max(0,meta-tot):null;
+  const dias=Math.max(1,Math.round((new Date(SUMMIT.evento+'T12:00')-new Date(dt+'T12:00'))/864e5));
+  const v={real:tot,meta,proj:null,and:false}, dm=fmtDt(dt);
+  const fora=tipos.reduce((a,r)=>a+(r.valor||0),0);
+  const linha=(r,i,t)=>`<tr><td><span class="dot" style="background:${COR_CANAL[i%4]}"></span>${esc(r.item)}</td><td class="r num">${fmt(r.valor)}</td><td class="r num">${t?pct1(r.valor/t):'—'}</td></tr>`;
+  const barra=(l,t,a)=>t?`<div class="stack" role="img" aria-label="${a}">${l.map((r,i)=>r.valor?`<div style="width:${r.valor/t*100}%;background:${COR_CANAL[i%4]}" data-tip="<b>${esc(r.item)}</b><br>${fmt(r.valor)} ingressos (${pct1(r.valor/t)})"></div>`:'').join('')}</div>`:'';
+  const tab=(c,l,t)=>`<table><thead><tr><th>${c}</th><th class="r">Ingressos</th><th class="r">Participação</th></tr></thead><tbody>${l.map((r,i)=>linha(r,i,t)).join('')}</tbody></table>`;
+  el.innerHTML=`<h2 class="headline">${SUMMIT.nome}: ${fmt(tot)} ingressos vendidos${meta?`, ${pct(tot/meta)} da meta`:''}</h2>
+  <p class="dek">Evento em ${fmtDt(SUMMIT.evento)}. Números de ${dm}.</p>
+  <div class="grid g2">
+  <article class="card kpi"><div class="card-head"><div><h3>Ingressos vendidos</h3><p class="sub">Acumulado, em todos os canais</p></div></div>
+    <div class="big num">${fmt(tot)}</div><div class="of">${meta?`de <b class="num">${fmt(meta)}</b> participantes na meta`:'sem meta definida'}</div>${bullet(v)}
+    <div class="legend"><span><i class="sw real"></i>Vendidos</span>${meta?'<span><i class="sw meta"></i>Meta</span>':''}</div></article>
+  <article class="card kpi"><div class="card-head"><div><h3>Ritmo necessário</h3><p class="sub">Para chegar à meta até o evento</p></div></div>
+    <div class="big num">${falta==null?'—':fmt(Math.ceil(falta/dias*30))}</div><div class="of">ingressos por mês, em média</div>
+    <p class="note">Faltam <b class="num">${fmt(falta)}</b> ingressos, com <b class="num">${fmt(dias)}</b> dias entre ${dm} e o evento.</p></article></div>
+  <div class="section-title"><h2>De onde vêm as vendas</h2><p>Quantidade de ingressos, sem valores</p></div>
+  <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}</article>
+  ${fora?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">Só os ${fmt(fora)} da planilha de vendas; falta o tipo dos vendidos pela plataforma</p></div></div>${barra(tipos,fora,'Ingressos por tipo')}${tab('Tipo',tipos,fora)}</article>`:''}</div>`;
+}
+
 /* ---------- Estado e eventos ---------- */
 function render(){
   document.getElementById('mlabel').textContent=`${MESES[MES-1]} ${ANO}`;
@@ -488,7 +521,7 @@ function render(){
   document.getElementById('prev').disabled=cur<=ps[0];
   document.getElementById('next').disabled=cur>=ps[ps.length-1];
   
-  renderResumo();['site','comercial','expansao'].forEach(renderFrente);
+  renderResumo();['site','comercial','expansao'].forEach(renderFrente);renderIngressos();
   document.querySelectorAll('section[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==TAB);
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===TAB));
   const u=D.gerado_em||'';
