@@ -225,7 +225,7 @@ body.present .hint-present{display:block}
       <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
-      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Venda no evento é todo ingresso vendido em 13 e 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
+      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
       <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027).</dd>
     </dl>
   </details>
@@ -488,7 +488,7 @@ function renderFrente(fk){
 /* ---------- Ingressos (Porter Summit, 2025 x 2026 x 2027) ---------- */
 /* 2025 e 2026 são edições encerradas: a curva fica fixa aqui, em pares [dias antes do evento, ingressos acumulados],
    calculada da lista final de aprovados da Sympla. Em 2026 a lista de 04/12 tem 3.128; vale o total oficial do consolidado, 3.127.
-   Regra de canal: tudo o que foi vendido em 13 e 14/11/2026 é "Venda no evento", na bilheteria ou no site (o link só foi divulgado aos participantes).
+   Regra de canal: tudo o que foi vendido de 12 a 14/11/2026 é "Venda no evento", na bilheteria ou no site (o link só foi divulgado aos participantes).
    2027 vem do data.json (aba Ingressos da planilha): grupo "dia" = ingressos por data da venda; "canal" e "tipo" = foto mais recente. */
 const EDICOES={
   2027:{evento:'2027-11-13',cor:'#245ebc'},
@@ -599,7 +599,7 @@ function renderIngressos(){
   <div class="grid g2" style="margin-top:16px">${tabela}${ritmo}</div>
   ${composicao}
   <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos, sem valores</p></div>
-  <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}<p class="note muted">Venda no evento é todo ingresso vendido em 13 e 14/11/2026, na bilheteria ou pelo link da Blueticket, que nesses dias foi divulgado só para os participantes.</p></article>
+  <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}<p class="note muted">Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket, que nesses dias foi divulgado só para os participantes.</p></article>
   ${tt?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">${tt===tot?'Todos os ingressos vendidos':`Tipo conhecido de ${fmt(tt)} ingressos`}</p></div></div>${barra(tipos,tt,'Ingressos por tipo')}${tab('Tipo',tipos,tt)}</article>`:''}</div>`;
 }
 
