@@ -129,6 +129,7 @@ svg text{font-family:Poppins,system-ui,sans-serif}
 .chart{width:100%;height:auto;display:block}
 .tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:.8rem;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:50;line-height:1.4;max-width:240px}
 .tip b{font-weight:600}
+.hitd:hover{fill:rgba(36,94,188,.08)}
 
 /* Funil */
 .funnel{display:flex;align-items:stretch;gap:0}
@@ -224,8 +225,8 @@ body.present .hint-present{display:block}
       <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
-      <dt>Ingressos</dt><dd>Porter Summit 2027, em 13/11/2027. Soma as vendas pela plataforma da Blueticket e as registradas na planilha de vendas de embaixadores, franqueados e flags. A meta é de participantes no total; a de pagantes ainda será definida. Esta aba mostra o acumulado e não muda com o seletor de mês.</dd>
-      <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4.</dd>
+      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e cortesias. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
+      <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027).</dd>
     </dl>
   </details>
 </main>
@@ -484,34 +485,102 @@ function renderFrente(fk){
   document.getElementById('s-'+fk).innerHTML=html;
 }
 
-/* ---------- Ingressos (Porter Summit 2027) ---------- */
-const SUMMIT={nome:'Porter Summit 2027',evento:'2027-11-13'};
-const COR_CANAL=['#191248','#245ebc','#009eff','#7cdcff'];
+/* ---------- Ingressos (Porter Summit, 2025 x 2026 x 2027) ---------- */
+/* 2025 e 2026 são edições encerradas: a curva fica fixa aqui, em pares [dias antes do evento, ingressos acumulados],
+   calculada da lista de aprovados da Sympla. A lista de 2026 vai até 05/11/2026 (D-9); o total final é do consolidado.
+   2027 vem do data.json (aba Ingressos da planilha): grupo "dia" = ingressos por data da venda; "canal" e "tipo" = foto mais recente. */
+const EDICOES={
+  2027:{evento:'2027-11-13',cor:'#245ebc'},
+  2026:{evento:'2026-11-14',cor:'#009eff',final:3127},
+  2025:{evento:'2025-11-08',cor:'#888888',final:2833},
+};
+const CURVA_FIXA={"2025":[[364,306],[362,309],[361,310],[352,311],[351,312],[348,313],[287,314],[285,315],[284,318],[267,319],[246,322],[243,325],[242,326],[240,328],[239,330],[237,332],[236,340],[235,347],[234,349],[233,355],[232,358],[229,365],[228,370],[227,374],[226,377],[225,401],[224,403],[223,407],[222,410],[221,413],[220,429],[219,464],[207,468],[206,469],[205,470],[197,494],[191,495],[185,502],[184,509],[183,530],[182,532],[179,537],[178,543],[177,544],[176,556],[174,557],[173,560],[172,566],[165,567],[163,569],[162,573],[160,576],[159,582],[158,599],[157,600],[156,603],[155,607],[152,613],[151,621],[150,624],[147,626],[144,627],[140,631],[138,635],[137,659],[136,690],[135,707],[134,744],[133,747],[131,763],[130,768],[129,774],[128,796],[127,811],[124,815],[123,823],[122,825],[114,830],[113,879],[111,880],[110,909],[109,914],[108,917],[107,938],[104,940],[103,942],[102,1004],[100,1007],[99,1012],[98,1013],[97,1015],[96,1031],[95,1034],[93,1042],[92,1050],[91,1052],[89,1056],[88,1083],[87,1095],[86,1125],[85,1134],[81,1136],[80,1137],[75,1140],[74,1143],[73,1144],[72,1152],[71,1154],[68,1155],[67,1156],[66,1157],[65,1162],[64,1168],[63,1169],[61,1170],[60,1171],[59,1182],[58,1188],[57,1200],[56,1205],[55,1206],[54,1215],[53,1248],[52,1278],[51,1284],[50,1293],[49,1295],[48,1298],[47,1306],[46,1313],[45,1323],[44,1365],[43,1372],[41,1375],[40,1400],[39,1457],[38,1460],[37,1461],[36,1482],[35,1483],[33,1486],[32,1497],[31,1514],[30,1515],[29,1517],[27,1524],[26,1528],[25,1531],[24,1545],[23,1553],[22,1560],[21,1562],[20,1568],[19,1575],[18,1593],[17,1607],[16,1645],[15,1784],[14,1786],[13,1790],[12,1837],[11,2002],[10,2091],[9,2184],[8,2256],[7,2270],[6,2277],[5,2342],[4,2594],[3,2680],[2,2750],[1,2818],[0,2833]],"2026":[[371,3],[369,4],[367,5],[366,6],[362,7],[358,10],[357,12],[355,72],[354,154],[353,169],[352,312],[350,314],[348,315],[344,316],[342,317],[340,323],[339,325],[338,328],[337,329],[332,334],[292,336],[288,337],[287,343],[281,345],[280,346],[279,353],[278,354],[270,356],[267,386],[264,387],[244,388],[236,389],[234,391],[231,392],[228,404],[222,408],[206,415],[205,417],[201,421],[199,422],[198,440],[192,441],[191,442],[190,445],[186,448],[184,451],[183,454],[181,455],[179,456],[175,459],[172,460],[170,461],[167,465],[162,476],[159,484],[158,600],[157,608],[156,623],[155,624],[154,626],[153,630],[151,669],[150,670],[149,673],[145,676],[144,677],[143,698],[141,708],[137,714],[136,730],[131,734],[130,737],[127,777],[126,778],[123,786],[121,792],[120,794],[117,795],[116,797],[115,799],[114,802],[113,806],[110,808],[108,836],[107,843],[106,848],[105,849],[103,850],[101,851],[96,860],[95,862],[92,864],[91,865],[89,877],[87,881],[86,884],[85,894],[82,947],[81,951],[80,954],[77,955],[76,956],[75,981],[74,986],[73,995],[72,1001],[71,1002],[69,1005],[68,1011],[67,1014],[66,1016],[65,1018],[64,1021],[63,1022],[61,1023],[60,1025],[59,1026],[58,1029],[57,1030],[56,1032],[54,1048],[53,1072],[52,1087],[51,1101],[50,1133],[49,1136],[48,1142],[47,1156],[46,1163],[45,1184],[44,1190],[43,1200],[42,1201],[40,1212],[39,1216],[38,1250],[37,1281],[36,1311],[35,1312],[33,1315],[32,1329],[31,1381],[30,1441],[29,1466],[28,1469],[26,1534],[25,1598],[24,1631],[23,1648],[22,1679],[21,1683],[20,1684],[19,1710],[18,1723],[17,1809],[16,1991],[15,2076],[14,2081],[13,2082],[12,2086],[11,2135],[10,2253],[9,2267]]};
+const COR_CANAL=['#191248','#245ebc','#009eff','#7cdcff','#b7b7b7'];
+const dDias=(ate,de)=>Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5);
+function acumEm(passos,d){let v=0;for(const[k,a] of passos){if(k<d)break;v=a}return v}
+function dataEm(ano,d){const x=new Date(EDICOES[ano].evento+'T12:00');x.setDate(x.getDate()-d);return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`}
 function renderIngressos(){
   const el=document.getElementById('s-ingressos'), rs=D.ingressos||[];
-  if(!rs.length){el.innerHTML=`<h2 class="headline">Ingressos do ${SUMMIT.nome}</h2><p class="empty">Os números de ingressos ainda não entraram na base.</p>`;return}
-  const dt=rs.map(r=>r.data).sort().pop(), hoje=rs.filter(r=>r.data===dt);
-  const g=n=>hoje.filter(r=>r.grupo===n);
+  const fotos=rs.filter(r=>r.grupo==='canal');
+  if(!fotos.length){el.innerHTML=`<h2 class="headline">Ingressos do Porter Summit 2027</h2><p class="empty">Os números de ingressos ainda não entraram na base.</p>`;return}
+  const dt=fotos.map(r=>r.data).sort().pop(), g=n=>rs.filter(r=>r.data===dt&&r.grupo===n);
   const canais=g('canal'), tipos=g('tipo'), tot=canais.reduce((a,r)=>a+(r.valor||0),0);
   const meta=(g('meta')[0]||{}).valor||null, falta=meta?Math.max(0,meta-tot):null;
-  const dias=Math.max(1,Math.round((new Date(SUMMIT.evento+'T12:00')-new Date(dt+'T12:00'))/864e5));
-  const v={real:tot,meta,proj:null,and:false}, dm=fmtDt(dt);
-  const fora=tipos.reduce((a,r)=>a+(r.valor||0),0);
-  const linha=(r,i,t)=>`<tr><td><span class="dot" style="background:${COR_CANAL[i%4]}"></span>${esc(r.item)}</td><td class="r num">${fmt(r.valor)}</td><td class="r num">${t?pct1(r.valor/t):'—'}</td></tr>`;
-  const barra=(l,t,a)=>t?`<div class="stack" role="img" aria-label="${a}">${l.map((r,i)=>r.valor?`<div style="width:${r.valor/t*100}%;background:${COR_CANAL[i%4]}" data-tip="<b>${esc(r.item)}</b><br>${fmt(r.valor)} ingressos (${pct1(r.valor/t)})"></div>`:'').join('')}</div>`:'';
-  const tab=(c,l,t)=>`<table><thead><tr><th>${c}</th><th class="r">Ingressos</th><th class="r">Participação</th></tr></thead><tbody>${l.map((r,i)=>linha(r,i,t)).join('')}</tbody></table>`;
-  el.innerHTML=`<h2 class="headline">${SUMMIT.nome}: ${fmt(tot)} ingressos vendidos${meta?`, ${pct(tot/meta)} da meta`:''}</h2>
-  <p class="dek">Evento em ${fmtDt(SUMMIT.evento)}. Números de ${dm}.</p>
-  <div class="grid g2">
-  <article class="card kpi"><div class="card-head"><div><h3>Ingressos vendidos</h3><p class="sub">Acumulado, em todos os canais</p></div></div>
-    <div class="big num">${fmt(tot)}</div><div class="of">${meta?`de <b class="num">${fmt(meta)}</b> participantes na meta`:'sem meta definida'}</div>${bullet(v)}
-    <div class="legend"><span><i class="sw real"></i>Vendidos</span>${meta?'<span><i class="sw meta"></i>Meta</span>':''}</div></article>
-  <article class="card kpi"><div class="card-head"><div><h3>Ritmo necessário</h3><p class="sub">Para chegar à meta até o evento</p></div></div>
-    <div class="big num">${falta==null?'—':fmt(Math.ceil(falta/dias*30))}</div><div class="of">ingressos por mês, em média</div>
-    <p class="note">Faltam <b class="num">${fmt(falta)}</b> ingressos, com <b class="num">${fmt(dias)}</b> dias entre ${dm} e o evento.</p></article></div>
-  <div class="section-title"><h2>De onde vêm as vendas</h2><p>Quantidade de ingressos, sem valores</p></div>
+  const hojeD=Math.max(0,dDias(EDICOES[2027].evento,dt)), dias=Math.max(1,hojeD);
+
+  // Curva de 2027, do primeiro dia de venda até a foto mais recente
+  let ac=0;const c27=rs.filter(r=>r.grupo==='dia'&&r.data<=dt).sort((a,b)=>a.data<b.data?-1:1).map(r=>[dDias(EDICOES[2027].evento,r.data),ac+=r.valor||0]);
+  c27.push([hojeD,tot]);
+  const passos={2025:CURVA_FIXA[2025],2026:CURVA_FIXA[2026],2027:c27};
+  const ultD={2025:0,2026:9,2027:hojeD};
+  // Total no ponto D; null = sem dado (futuro de 2027 ou reta final de 2026 sem lista diária)
+  const em=(ano,d)=>d===0&&EDICOES[ano].final?EDICOES[ano].final:d<ultD[ano]?null:acumEm(passos[ano],d);
+  const p26=em(2026,hojeD),p25=em(2025,hojeD);
+  const dif=(b)=>b?tot/b-1:null, cmp=b=>{const r=dif(b);return r==null?'':`${fmt(Math.abs(tot-b))} ${r>=0?'a mais':'a menos'} (${r>=0?'+':'−'}${pct(Math.abs(r))})`};
+
+  /* Cartões das três edições */
+  const cardAnt=ano=>{const b=em(ano,hojeD),f=EDICOES[ano].final,r=dif(b);
+    return `<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[ano].cor}"></span>${ano}</h3><p class="sub">No mesmo ponto, em ${dataEm(ano,hojeD)}</p></div></div>
+    <div class="big num">${fmt(b)}</div><div class="of">e fechou com <b class="num">${fmt(f)}</b></div>${bullet({real:b,meta:f,proj:null,and:false})}
+    <div class="legend"><span><i class="sw real"></i>Vendidos até ali</span><span><i class="sw meta"></i>Total final</span></div>
+    ${r==null?'':`<p class="note">2027 tem <b class="num">${cmp(b)}</b>.</p>`}</article>`};
+  const card27=`<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[2027].cor}"></span>2027</h3><p class="sub">Vendidos até ${fmtDt(dt)}</p></div></div>
+    <div class="big num">${fmt(tot)}</div><div class="of">${meta?`de <b class="num">${fmt(meta)}</b> participantes na meta`:'sem meta definida'}</div>${bullet({real:tot,meta,proj:null,and:false})}
+    <div class="legend"><span><i class="sw real"></i>Vendidos</span>${meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
+    ${meta?`<p class="note"><b>${pct(tot/meta)}</b> da meta. Faltam <b class="num">${fmt(falta)}</b> ingressos.</p>`:''}</article>`;
+
+  /* Curva acumulada por dias até o evento */
+  const W=1000,H=360,L=56,R=86,T=20,B=40,iw=W-L-R,ih=H-T-B,DM=371;
+  const max=niceMax(Math.max(meta||0,3127,tot)*1.02), x=d=>L+(DM-d)/DM*iw, y=v=>T+ih-v/max*ih;
+  let s='';
+  for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#efeeef"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#888888">${fmtK(v)}</text>`}
+  [[365,'1 ano antes'],[270,'9 meses'],[180,'6 meses'],[90,'3 meses'],[30,'1 mês'],[0,'Evento']].forEach(([d,t])=>{s+=`<text x="${x(d)}" y="${H-12}" text-anchor="${d===365?'start':'middle'}" font-size="12" fill="#888888">${t}</text>`});
+  if(meta)s+=`<line x1="${L}" x2="${W-R}" y1="${y(meta)}" y2="${y(meta)}" stroke="#191248" stroke-width="1.5" stroke-dasharray="2 5"/><text x="${L+6}" y="${y(meta)-7}" font-size="12" font-weight="600" fill="#191248">Meta 2027: ${fmt(meta)}</text>`;
+  s+=`<line x1="${x(hojeD)}" x2="${x(hojeD)}" y1="${T}" y2="${T+ih}" stroke="#b7b7b7" stroke-dasharray="3 4"/>`;
+  const linha=(ano,w)=>{const ps=passos[ano];let d='',ant=null;
+    for(const[k,a] of ps){d+=ant==null?`M${x(k).toFixed(1)} ${y(a).toFixed(1)}`:`L${x(k).toFixed(1)} ${y(ant).toFixed(1)}L${x(k).toFixed(1)} ${y(a).toFixed(1)}`;ant=a}
+    if(ps[ps.length-1][0]>ultD[ano])d+=`L${x(ultD[ano]).toFixed(1)} ${y(ant).toFixed(1)}`;
+    return `<path d="${d}" fill="none" stroke="${EDICOES[ano].cor}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`};
+  s+=linha(2025,2)+linha(2026,2);
+  const u26=acumEm(passos[2026],9);
+  s+=`<line x1="${x(9)}" y1="${y(u26)}" x2="${x(0)}" y2="${y(3127)}" stroke="${EDICOES[2026].cor}" stroke-width="2" stroke-dasharray="4 4"/>`;
+  s+=linha(2027,3.5)+`<circle cx="${x(hojeD)}" cy="${y(tot)}" r="6" fill="${EDICOES[2027].cor}" stroke="#fff" stroke-width="2"/><text x="${x(hojeD)+10}" y="${y(tot)-12}" font-size="14" font-weight="700" fill="#191248">2027: ${fmt(tot)}</text>`;
+  [2026,2025].forEach(a=>{s+=`<circle cx="${x(0)}" cy="${y(EDICOES[a].final)}" r="4" fill="${EDICOES[a].cor}" stroke="#fff" stroke-width="2"/><text x="${x(0)+10}" y="${y(EDICOES[a].final)+(a===2026?0:10)}" font-size="13" font-weight="600" fill="#101010">${a}: ${fmt(EDICOES[a].final)}</text>`});
+  for(let d=DM;d>=0;d-=7){const dd=Math.max(0,d-3),l=a=>{const v=em(a,dd);return `<br>${a}: ${v==null?'—':fmt(v)}`};
+    s+=`<rect class="hitd" x="${x(d)}" y="${T}" width="${Math.min(iw/DM*7,W-R+6-x(d))}" height="${ih}" fill="transparent" data-tip="<b>${dd===0?'No evento':dd+' dias antes'}</b>${l(2027)}${l(2026)}${l(2025)}"/>`}
+  const grafico=`<article class="card"><div class="card-head"><div><h3>${p26?`2027 está ${dif(p26)>=0?'à frente':'atrás'} de 2026${dif(p26)>=0===dif(p25)>=0?' e de 2025':''} no mesmo ponto`:'Venda acumulada'}</h3><p class="sub">Total de ingressos por dias até o evento. A linha vertical marca a última atualização, a ${fmt(hojeD)} dias</p></div></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos acumulados por dias até o evento, edições de 2025, 2026 e 2027">${s}</svg>
+  <div class="legend" style="margin-top:6px">${[2027,2026,2025].map(a=>`<span><i class="sw" style="background:${EDICOES[a].cor}"></i>${a}</span>`).join('')}<span>Tracejado em 2026: últimos 9 dias, só com o total final</span></div></article>`;
+
+  /* Marcos lado a lado */
+  const marcos=[[270,'9 meses antes'],[180,'6 meses antes'],[120,'4 meses antes'],[90,'3 meses antes'],[60,'2 meses antes'],[30,'1 mês antes'],[0,'Total final']].filter(m=>m[0]<hojeD);
+  const lin=(d,t,h)=>`<tr${h?' style="font-weight:600;background:var(--porter-10)"':''}><td>${t}</td>${[2025,2026,2027].map(a=>`<td class="r num">${fmt(em(a,d))}</td>`).join('')}</tr>`;
+  const tabela=`<article class="card"><div class="card-head"><div><h3>As três edições, marco a marco</h3><p class="sub">Ingressos acumulados em cada ponto da contagem regressiva</p></div></div>
+  <table><thead><tr><th>Ponto</th><th class="r">2025</th><th class="r">2026</th><th class="r">2027</th></tr></thead><tbody>${lin(hojeD,`${fmtDt(dt)}, a ${fmt(hojeD)} dias`,true)}${marcos.map(([d,t])=>lin(d,t)).join('')}</tbody></table></article>`;
+
+  /* Ritmo */
+  const rit=falta==null?null:Math.ceil(falta/dias*30), r26=p26?(3127-p26)/dias*30:null, r25=p25?(2833-p25)/dias*30:null;
+  const dias27=rs.filter(r=>r.grupo==='dia'&&r.valor>0&&r.data<=dt).map(r=>r.data).sort(), ult=dias27[dias27.length-1], par=ult?dDias(dt,ult):null;
+  const ritmo=`<article class="card kpi"><div class="card-head"><div><h3>Ritmo necessário</h3><p class="sub">Média para chegar à meta até o evento</p></div></div>
+    <div class="big num">${fmt(rit)}</div><div class="of">ingressos por mês</div>
+    <div class="split"><div><small>2026 fez</small><b class="num">${fmt(r26)}</b> <em>por mês</em></div><div><small>2025 fez</small><b class="num">${fmt(r25)}</b> <em>por mês</em></div></div>
+    <p class="note muted">Média de cada edição deste mesmo ponto até o evento.</p>
+    ${ult?`<p class="note">Último ingresso registrado em <b>${fmtDt(ult)}</b>${par>1?`, há <b class="num">${fmt(par)}</b> dias`:''}.</p>`:''}</article>`;
+
+  /* De onde vêm */
+  const li=(r,i,t)=>`<tr><td><span class="dot" style="background:${COR_CANAL[i%5]}"></span>${esc(r.item)}</td><td class="r num">${fmt(r.valor)}</td><td class="r num">${t?pct1(r.valor/t):'—'}</td></tr>`;
+  const barra=(l,t,a)=>t?`<div class="stack" role="img" aria-label="${a}">${l.map((r,i)=>r.valor?`<div style="width:${r.valor/t*100}%;background:${COR_CANAL[i%5]}" data-tip="<b>${esc(r.item)}</b><br>${fmt(r.valor)} ingressos (${pct1(r.valor/t)})"></div>`:'').join('')}</div>`:'';
+  const tab=(c,l,t)=>`<table><thead><tr><th>${c}</th><th class="r">Ingressos</th><th class="r">Participação</th></tr></thead><tbody>${l.map((r,i)=>li(r,i,t)).join('')}</tbody></table>`;
+  const tt=tipos.reduce((a,r)=>a+(r.valor||0),0);
+  const r=dif(p26);
+  el.innerHTML=`<h2 class="headline">Porter Summit 2027: ${fmt(tot)} ingressos vendidos${r==null?'':`, ${pct(Math.abs(r))} ${r>=0?'acima':'abaixo'} de 2026 no mesmo ponto`}</h2>
+  <p class="dek">Faltam ${fmt(hojeD)} dias para o evento, em ${fmtDt(EDICOES[2027].evento)}. Números de ${fmtDt(dt)}.</p>
+  <div class="grid g3">${card27}${cardAnt(2026)}${cardAnt(2025)}</div>
+  <div class="section-title"><h2>2025, 2026 e 2027 lado a lado</h2><p>Comparação pela contagem regressiva até cada evento</p></div>${grafico}
+  <div class="grid g2" style="margin-top:16px">${tabela}${ritmo}</div>
+  <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos, sem valores</p></div>
   <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}</article>
-  ${fora?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">Só os ${fmt(fora)} da planilha de vendas; falta o tipo dos vendidos pela plataforma</p></div></div>${barra(tipos,fora,'Ingressos por tipo')}${tab('Tipo',tipos,fora)}</article>`:''}</div>`;
+  ${tt?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">${tt===tot?'Todos os ingressos vendidos':`Tipo conhecido de ${fmt(tt)} ingressos`}</p></div></div>${barra(tipos,tt,'Ingressos por tipo')}${tab('Tipo',tipos,tt)}</article>`:''}</div>`;
 }
 
 /* ---------- Estado e eventos ---------- */
