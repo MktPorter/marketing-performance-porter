@@ -154,6 +154,7 @@ td{padding:10px 6px;border-bottom:1px solid var(--line2)}
 td.r,th.r{text-align:right}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
 .up{color:var(--porter);font-weight:600} .down{color:var(--preto-70)}
+.yoy{font-size:.8rem;color:var(--muted)} .yoy b{color:var(--text,#191248)} .yoy small{display:block;margin-top:2px;font-size:.72rem}
 .stack{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:4px 0 16px}
 .stack div{height:100%}
 
@@ -285,6 +286,33 @@ function triTxt(t){
   return `${t.n}º trimestre (${per}): <b class="num">${fmt(t.real)}</b> de <b class="num">${fmt(t.meta)}</b> · <b>${pct(t.real/t.meta)}</b> da meta`;
 }
 
+/* ---------- Comparação com o mesmo mês do ano anterior ---------- */
+/* Mês em andamento: compara o ritmo projetado com o mês cheio do ano anterior (não há dado diário do ano anterior).
+   Sem dado no ano anterior = "sem base", nunca zero. MQL/SQL do Comercial: regra de origem atual vale desde out/2026. */
+const REGRA_MQL_DESDE=202610;
+function noAno(a,fn){const o=ANO;ANO=a;try{return fn()}finally{ANO=o}}
+const temAno=a=>D.base.some(r=>r.ano===a&&r.real!=null);
+const mesAno=(m,a)=>`${MES3[m-1]}/${String(a).slice(2)}`;
+const regraAntiga=(fk,k,a,m)=>fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&a*100+m<REGRA_MQL_DESDE;
+const NOTA_REGRA='Até set/2026 o MQL e o SQL do Comercial seguiam outra regra de origem (sem o grupo “sem origem”). Os números desses meses não foram recalculados: compare com cautela.';
+function yoy(fk,k,mes){
+  const a=ANO-1;if(!temAno(a))return null;
+  const v=valor(fk,k,mes), p=noAno(a,()=>valor(fk,k,mes));
+  const ref=v.and?v.proj:v.real, r=(ref!=null&&p.real)?ref/p.real-1:null;
+  return{a,mes,v,p,ref,r,regra:regraAntiga(fk,k,a,mes)};
+}
+const delta=r=>r==null?'':`<span class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${pct(Math.abs(r))}</span>`;
+function yoyTxt(fk,k,mes,curto=false){
+  const y=yoy(fk,k,mes);if(!y)return'';
+  const ma=mesAno(mes,y.a);
+  if(y.p.real==null) return curto?`<span class="st yoy">${ma}: sem base de comparação</span>`:`<p class="note yoy">${ma}: sem base de comparação (o painel não tem esse dado em ${y.a}).</p>`;
+  const reg=y.regra?(curto?' *':`<small>${NOTA_REGRA}</small>`):'';
+  if(curto) return `<span class="st yoy">${ma}: <b class="num">${fmt(y.p.real)}</b>${y.v.and?' no mês cheio':''}${y.r!=null?' · '+delta(y.r)+(y.v.and?' no ritmo':''):''}${reg}</span>`;
+  if(y.v.real==null) return `<p class="note yoy">Em ${ma}: <b class="num">${fmt(y.p.real)}</b>.${reg}</p>`;
+  if(y.v.and) return `<p class="note yoy">Em ${ma} o mês cheio fechou em <b class="num">${fmt(y.p.real)}</b>. Até agora são <b>${pct(y.v.real/y.p.real)}</b> disso; no ritmo atual, ${delta(y.r)} contra ${ma}.${reg}</p>`;
+  return `<p class="note yoy">Em ${ma}: <b class="num">${fmt(y.p.real)}</b> · ${delta(y.r)} contra o mesmo mês do ano anterior.${reg}</p>`;
+}
+
 function row(frente,metrica,mes){return D.base.find(r=>r.ano===ANO&&r.mes===mes&&r.frente===frente&&r.metrica===metrica)}
 function diasNoMes(m){return new Date(ANO,m,0).getDate()}
 function emAndamento(m){return DATA_DIA&&DATA_DIA.ano===ANO&&DATA_DIA.mes===m&&DATA_DIA.dia<diasNoMes(m)}
@@ -360,7 +388,7 @@ function kpiCard(fk,k){
     <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
     ${bullet(c)}
     <div class="legend"><span><i class="sw real"></i>Resultado</span>${c.and?'<span><i class="sw proj"></i>Ritmo até o fim do mês</span>':''}${c.meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
-    ${noteTxt(c,k)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}</article>`;
+    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}</article>`;
 }
 
 /* ---------- Manchetes (copy) ---------- */
@@ -398,8 +426,9 @@ function renderResumo(){
   const cards=['site','comercial','expansao'].map(fk=>{
     const rows=DEF[fk].kpis.map(k=>{const v0=valor(fk,k,MES),v=v0,tr=triResumo(fk,k,MES);const[c,i,t]=statusTxt(v);
       return `<div class="row"><span class="lbl">${k.label}</span><span class="val"><b class="num">${fmt(v.real)}</b>${v.meta!=null?` <span class="num" style="color:var(--muted)">/ ${fmt(v.meta)}</span>`:''}</span>
-      ${bullet(v,'mini')}<span class="st"><span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}${v.ratio!=null?' · '+pct(v.ratio):''}</span></span>${tr?`<span class="st">${triTxt(tr)}</span>`:''}</div>`}).join('');
-    return `<article class="card front-card"><h3>${DEF[fk].nome}<a href="#${fk}" data-go="${fk}">Ver detalhes →</a></h3>${rows}</article>`}).join('');
+      ${bullet(v,'mini')}<span class="st"><span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}${v.ratio!=null?' · '+pct(v.ratio):''}</span></span>${tr?`<span class="st">${triTxt(tr)}</span>`:''}${yoyTxt(fk,k,MES,true)}</div>`}).join('');
+    const nr=DEF[fk].kpis.some(k=>{const y=yoy(fk,k,MES);return y&&y.regra&&y.p.real!=null});
+    return `<article class="card front-card"><h3>${DEF[fk].nome}<a href="#${fk}" data-go="${fk}">Ver detalhes →</a></h3>${rows}${nr?`<p class="note muted" style="font-size:.72rem">* ${NOTA_REGRA}</p>`:''}</article>`}).join('');
   const ing=cardIngressos();
   document.getElementById('s-resumo').innerHTML=`<h2 class="headline">${esc(h)}</h2><p class="dek">${esc(dek)}</p><div class="grid ${ing?'g4':'g3'}">${cards}${ing}</div>
   <div class="section-title"><h2>Funil do mês</h2><p>Quanto de cada etapa avança para a próxima</p></div>
@@ -424,8 +453,9 @@ function funil(fk){
 function serieChart(fk){
   const k=DEF[fk].kpis.find(x=>x.id===SERIE[fk]);
   const pts=[];for(let m=1;m<=12;m++){const v=valor(fk,k,m);pts.push({m,...v})}
+  const AA=ANO-1, temA=temAno(AA), pp=temA?noAno(AA,()=>pts.map(p=>valor(fk,k,p.m).real)):Array(12).fill(null);
   const W=1000,H=300,L=56,R=16,T=20,B=36,iw=W-L-R,ih=H-T-B;
-  const max=Math.max(1,...pts.map(p=>Math.max(p.real||0,p.meta||0,p.and?p.proj||0:0)))*1.1;
+  const max=Math.max(1,...pts.map(p=>Math.max(p.real||0,p.meta||0,p.and?p.proj||0:0)),...pp.map(v=>v||0))*1.1;
   const nice=niceMax(max), y=v=>T+ih-(v/nice)*ih, bw=iw/12;
   let g='';
   for(let i=0;i<=4;i++){const v=nice*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#efeeef"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#888888">${fmtK(v)}</text>`}
@@ -435,14 +465,22 @@ function serieChart(fk){
     if(p.real!=null) g+=`<rect x="${x}" y="${y(p.real)}" width="${w}" height="${T+ih-y(p.real)}" fill="${sel?'#191248':'#245ebc'}" rx="4"/>`;
     if(p.meta!=null) g+=`<line x1="${x-6}" x2="${x+w+6}" y1="${y(p.meta)}" y2="${y(p.meta)}" stroke="#191248" stroke-width="3" stroke-linecap="round"/>`;
     g+=`<text x="${x+w/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="${sel?'#191248':'#888888'}" font-weight="${sel?600:400}">${MES3[i]}</text>`;
-    g+=`<rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="<b>${MESES[i]}</b><br>Resultado: ${fmt(p.real)}${p.meta!=null?'<br>Meta: '+fmt(p.meta)+' ('+pct(p.real!=null?p.real/p.meta:null)+')':''}${p.and?'<br>Ritmo: '+fmt(p.proj):''}"/>`;
+    g+=`<rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="<b>${MESES[i]} ${ANO}</b><br>Resultado: ${fmt(p.real)}${p.meta!=null?'<br>Meta: '+fmt(p.meta)+' ('+pct(p.real!=null?p.real/p.meta:null)+')':''}${p.and?'<br>Ritmo: '+fmt(p.proj):''}${temA?'<br>'+MESES[i]+' '+AA+': '+(pp[i]!=null?fmt(pp[i])+(regraAntiga(fk,k,AA,p.m)?' (regra antiga)':''):'sem base'):''}"/>`;
   });
+  if(temA){
+    const cx=i=>L+i*bw+bw/2;let seg=[],segs=[];
+    pp.forEach((v,i)=>{if(v!=null)seg.push(`${cx(i)},${y(v)}`);else if(seg.length){segs.push(seg);seg=[]}});if(seg.length)segs.push(seg);
+    const lines=segs.map(sg=>`<polyline points="${sg.join(' ')}" fill="none" stroke="#b7b7b7" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`).join('');
+    const dots=pp.map((v,i)=>v==null?'':`<circle cx="${cx(i)}" cy="${y(v)}" r="5" fill="#fff" stroke="#888888" stroke-width="2" pointer-events="none"/>`).join('');
+    g=g.replace(/(<rect class="hit")/,lines+dots+'$1');
+  }
   const btns=DEF[fk].kpis.map(x=>`<button aria-pressed="${x.id===SERIE[fk]}" data-serie="${fk}:${x.id}">${x.label}</button>`).join('');
   const comMeta=pts.filter(p=>p.real!=null&&p.meta!=null&&!p.and), bat=comMeta.filter(p=>p.real>=p.meta).length;
+  const regraNota=fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&(ANO*100+1<REGRA_MQL_DESDE||temA&&AA*100+1<REGRA_MQL_DESDE);
   const resumo=comMeta.length?`${k.label}: meta batida em ${bat} de ${comMeta.length} meses fechados com meta`:`${k.label} mês a mês`;
-  return `<article class="card"><div class="card-head"><div><h3>${resumo}</h3><p class="sub">${ANO}, barras com o resultado e traço azul-marinho com a meta</p></div><div class="seg no-present-hide">${btns}</div></div>
+  return `<article class="card"><div class="card-head"><div><h3>${resumo}</h3><p class="sub">${ANO}, barras com o resultado e traço azul-marinho com a meta${temA?`; pontos cinza com o mesmo mês de ${AA}`:''}</p></div><div class="seg no-present-hide">${btns}</div></div>
   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${k.label} por mês em ${ANO}"><defs><pattern id="hatch-${fk}" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e9eff8"/><rect width="4" height="8" fill="#bdcfeb"/></pattern></defs>${g}</svg>
-  <div class="legend" style="margin-top:6px"><span><i class="sw real"></i>Resultado</span><span><i class="sw proj"></i>Ritmo do mês em andamento</span><span><i class="sw meta"></i>Meta</span></div></article>`;
+  <div class="legend" style="margin-top:6px"><span><i class="sw real"></i>Resultado</span><span><i class="sw proj"></i>Ritmo do mês em andamento</span><span><i class="sw meta"></i>Meta</span>${temA?`<span><i class="sw" style="background:#fff;border:2px solid #888888;border-radius:50%"></i>${AA}</span>`:''}</div>${regraNota?`<p class="note muted" style="font-size:.75rem">${NOTA_REGRA}</p>`:''}</article>`;
 }
 function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p;return 10*p}
 function fmtK(v){return v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fmt(v)}
@@ -456,14 +494,15 @@ function canaisMes(m){
 }
 function canais(){
   const cur=canaisMes(MES);if(!cur)return `<article class="card"><p class="empty">Sem dados de canais para este mês.</p></article>`;
-  const ant=MES>1?canaisMes(MES-1):null, tot=cur.reduce((a,g)=>a+g.s,0);
+  const ant=MES>1?canaisMes(MES-1):noAno(ANO-1,()=>canaisMes(12)), py=noAno(ANO-1,()=>canaisMes(MES)), tot=cur.reduce((a,g)=>a+g.s,0);
   const and=emAndamento(MES), f=and?diasNoMes(MES)/DATA_DIA.dia:1;
   const lider=[...cur].sort((a,b)=>b.s-a.s)[0];
   const rows=cur.map((g,i)=>{let d='';if(ant&&ant[i].s){const r=g.s*f/ant[i].s-1;d=`<span class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${pct(Math.abs(r))}</span>`}
-    return `<tr><td><span class="dot" style="background:${g.c}"></span>${g.n}</td><td class="r num">${fmt(g.s)}</td><td class="r num">${pct1(g.s/tot)}</td><td class="r num">${d||'—'}</td></tr>`}).join('');
+    let dy='';if(py&&py[i].s){const r=g.s*f/py[i].s-1;dy=delta(r)}
+    return `<tr><td><span class="dot" style="background:${g.c}"></span>${g.n}</td><td class="r num">${fmt(g.s)}</td><td class="r num">${pct1(g.s/tot)}</td><td class="r num">${d||'—'}</td>${py?`<td class="r num">${dy||'—'}</td>`:''}</tr>`}).join('');
   return `<article class="card"><div class="card-head"><div><h3>${lider.n} traz ${pct(lider.s/tot)} dos cliques do mês</h3><p class="sub">Sessões por canal em ${MESES[MES-1].toLowerCase()}</p></div></div>
   <div class="stack" role="img" aria-label="Participação por canal">${cur.map(g=>`<div style="width:${g.s/tot*100}%;background:${g.c}" data-tip="<b>${g.n}</b><br>${fmt(g.s)} sessões (${pct1(g.s/tot)})"></div>`).join('')}</div>
-  <table><thead><tr><th>Canal</th><th class="r">Sessões</th><th class="r">Participação</th><th class="r">vs. ${ant?MES3[MES-2]:'mês ant.'}${and?'*':''}</th></tr></thead><tbody>${rows}</tbody></table>
+  <table><thead><tr><th>Canal</th><th class="r">Sessões</th><th class="r">Participação</th><th class="r">vs. ${ant?MES3[(MES+10)%12]:'mês ant.'}${and?'*':''}</th>${py?`<th class="r">vs. ${mesAno(MES,ANO-1)}${and?'*':''}</th>`:''}</tr></thead><tbody>${rows}</tbody></table>
   ${and?`<p class="note muted" style="font-size:.75rem">* Comparação usando o ritmo do mês em andamento.</p>`:''}</article>`;
 }
 function canaisSerie(){
