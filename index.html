@@ -225,7 +225,7 @@ body.present .hint-present{display:block}
       <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
-      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e cortesias. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
+      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
       <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027).</dd>
     </dl>
   </details>
@@ -491,9 +491,12 @@ function renderFrente(fk){
    2027 vem do data.json (aba Ingressos da planilha): grupo "dia" = ingressos por data da venda; "canal" e "tipo" = foto mais recente. */
 const EDICOES={
   2027:{evento:'2027-11-13',cor:'#245ebc'},
-  2026:{evento:'2026-11-14',cor:'#009eff',final:3127},
-  2025:{evento:'2025-11-08',cor:'#888888',final:2833},
+  2026:{evento:'2026-11-14',cor:'#009eff',final:3127,plataforma:923,fora:883,gratis:1321,gratisDesde:267},
+  2025:{evento:'2025-11-08',cor:'#888888',final:2833,plataforma:1553,fora:377,gratis:903,gratisDesde:220},
 };
+/* plataforma = pagos com valor na ticketeria; fora = pagos cobrados direto pela Porter, que sobem zerados na ticketeria (embaixadores, franqueados,
+   flags, vendas do evento anterior, caravanas, administradoras, Almah); gratis = cortesias. Pagos e gratuitos somam o consolidado oficial.
+   gratisDesde = dias antes do evento em que saiu o primeiro gratuito. */
 const CURVA_FIXA={"2025":[[364,306],[362,309],[361,310],[352,311],[351,312],[348,313],[287,314],[285,315],[284,318],[267,319],[246,322],[243,325],[242,326],[240,328],[239,330],[237,332],[236,340],[235,347],[234,349],[233,355],[232,358],[229,365],[228,370],[227,374],[226,377],[225,401],[224,403],[223,407],[222,410],[221,413],[220,429],[219,464],[207,468],[206,469],[205,470],[197,494],[191,495],[185,502],[184,509],[183,530],[182,532],[179,537],[178,543],[177,544],[176,556],[174,557],[173,560],[172,566],[165,567],[163,569],[162,573],[160,576],[159,582],[158,599],[157,600],[156,603],[155,607],[152,613],[151,621],[150,624],[147,626],[144,627],[140,631],[138,635],[137,659],[136,690],[135,707],[134,744],[133,747],[131,763],[130,768],[129,774],[128,796],[127,811],[124,815],[123,823],[122,825],[114,830],[113,879],[111,880],[110,909],[109,914],[108,917],[107,938],[104,940],[103,942],[102,1004],[100,1007],[99,1012],[98,1013],[97,1015],[96,1031],[95,1034],[93,1042],[92,1050],[91,1052],[89,1056],[88,1083],[87,1095],[86,1125],[85,1134],[81,1136],[80,1137],[75,1140],[74,1143],[73,1144],[72,1152],[71,1154],[68,1155],[67,1156],[66,1157],[65,1162],[64,1168],[63,1169],[61,1170],[60,1171],[59,1182],[58,1188],[57,1200],[56,1205],[55,1206],[54,1215],[53,1248],[52,1278],[51,1284],[50,1293],[49,1295],[48,1298],[47,1306],[46,1313],[45,1323],[44,1365],[43,1372],[41,1375],[40,1400],[39,1457],[38,1460],[37,1461],[36,1482],[35,1483],[33,1486],[32,1497],[31,1514],[30,1515],[29,1517],[27,1524],[26,1528],[25,1531],[24,1545],[23,1553],[22,1560],[21,1562],[20,1568],[19,1575],[18,1593],[17,1607],[16,1645],[15,1784],[14,1786],[13,1790],[12,1837],[11,2002],[10,2091],[9,2184],[8,2256],[7,2270],[6,2277],[5,2342],[4,2594],[3,2680],[2,2750],[1,2818],[0,2833]],"2026":[[371,3],[369,4],[367,5],[366,6],[362,7],[358,10],[357,12],[355,72],[354,154],[353,169],[352,312],[350,314],[348,315],[344,316],[342,317],[340,323],[339,325],[338,328],[337,329],[332,334],[292,336],[288,337],[287,343],[281,345],[280,346],[279,353],[278,354],[270,356],[267,386],[264,387],[244,388],[236,389],[234,391],[231,392],[228,404],[222,408],[206,415],[205,417],[201,421],[198,439],[192,440],[191,441],[190,444],[186,447],[184,450],[183,453],[181,454],[179,455],[175,458],[172,459],[170,460],[167,464],[162,475],[159,483],[158,599],[157,607],[156,622],[155,623],[154,625],[153,629],[151,668],[150,669],[149,672],[145,675],[144,676],[143,697],[141,707],[137,713],[136,729],[131,733],[130,736],[127,776],[126,777],[123,785],[121,791],[120,793],[117,794],[116,796],[115,798],[114,801],[113,805],[110,807],[108,835],[107,842],[106,847],[105,848],[103,849],[101,850],[96,859],[95,861],[92,863],[91,864],[89,876],[87,880],[86,883],[85,893],[82,946],[81,950],[80,953],[77,954],[76,955],[75,980],[74,985],[73,994],[72,1000],[71,1001],[69,1004],[68,1010],[67,1013],[66,1015],[65,1017],[64,1020],[63,1021],[61,1022],[60,1024],[59,1025],[58,1028],[57,1029],[56,1031],[54,1047],[53,1071],[52,1086],[51,1100],[50,1132],[49,1135],[48,1141],[47,1155],[46,1162],[45,1183],[44,1189],[43,1199],[42,1200],[40,1211],[39,1215],[38,1249],[37,1280],[36,1310],[35,1311],[33,1314],[32,1328],[31,1380],[30,1440],[29,1465],[28,1468],[26,1533],[25,1593],[24,1626],[23,1643],[22,1674],[21,1678],[20,1679],[19,1705],[18,1717],[17,1803],[16,1985],[15,2070],[14,2075],[13,2076],[12,2080],[11,2130],[10,2249],[9,2303],[8,2344],[7,2354],[6,2360],[5,2786],[4,2886],[3,2959],[2,3024],[1,3086],[0,3127]]};
 const COR_CANAL=['#191248','#245ebc','#009eff','#7cdcff','#b7b7b7'];
 const dDias=(ate,de)=>Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5);
@@ -518,6 +521,11 @@ function renderIngressos(){
   const p26=em(2026,hojeD),p25=em(2025,hojeD);
   const dif=(b)=>b?tot/b-1:null, cmp=b=>{const r=dif(b);return r==null?'':`${fmt(Math.abs(tot-b))} ${r>=0?'a mais':'a menos'} (${r>=0?'+':'−'}${pct(Math.abs(r))})`};
 
+  // Composição de 2027: pagos na plataforma, faturados por fora e gratuitos
+  const cx=n=>{const q=rs.find(q=>q.data===dt&&q.grupo==='composicao'&&q.item===n);return q?q.valor||0:0};
+  const comp27={plataforma:cx('Pagos na plataforma'),fora:cx('Faturados por fora'),gratis:cx('Gratuitos')};
+  const temComp=comp27.plataforma+comp27.fora+comp27.gratis===tot;
+
   /* Cartões das três edições */
   const cardAnt=ano=>{const b=em(ano,hojeD),f=EDICOES[ano].final,r=dif(b);
     return `<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[ano].cor}"></span>${ano}</h3><p class="sub">No mesmo ponto, em ${dataEm(ano,hojeD)}</p></div></div>
@@ -527,7 +535,7 @@ function renderIngressos(){
   const card27=`<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[2027].cor}"></span>2027</h3><p class="sub">Vendidos até ${fmtDt(dt)}</p></div></div>
     <div class="big num">${fmt(tot)}</div><div class="of">${meta?`de <b class="num">${fmt(meta)}</b> participantes na meta`:'sem meta definida'}</div>${bullet({real:tot,meta,proj:null,and:false})}
     <div class="legend"><span><i class="sw real"></i>Vendidos</span>${meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
-    ${meta?`<p class="note"><b>${pct(tot/meta)}</b> da meta. Faltam <b class="num">${fmt(falta)}</b> ingressos.</p>`:''}</article>`;
+    ${meta?`<p class="note"><b>${pct(tot/meta)}</b> da meta. Faltam <b class="num">${fmt(falta)}</b> ingressos.</p>`:''}${temComp?`<p class="note"><b class="num">${fmt(comp27.plataforma+comp27.fora)}</b> pagos e <b class="num">${fmt(comp27.gratis)}</b> gratuitos.</p>`:''}</article>`;
 
   /* Curva acumulada por dias até o evento */
   const W=1000,H=360,L=56,R=86,T=20,B=40,iw=W-L-R,ih=H-T-B,DM=371;
@@ -549,6 +557,18 @@ function renderIngressos(){
   const grafico=`<article class="card"><div class="card-head"><div><h3>${p26?`2027 está ${dif(p26)>=0?'à frente':'atrás'} de 2026${dif(p26)>=0===dif(p25)>=0?' e de 2025':''} no mesmo ponto`:'Venda acumulada'}</h3><p class="sub">Total de ingressos por dias até o evento. A linha vertical marca a última atualização, a ${fmt(hojeD)} dias</p></div></div>
   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos acumulados por dias até o evento, edições de 2025, 2026 e 2027">${s}</svg>
   <div class="legend" style="margin-top:6px">${[2027,2026,2025].map(a=>`<span><i class="sw" style="background:${EDICOES[a].cor}"></i>${a}</span>`).join('')}</div></article>`;
+
+  /* Pagos, faturados por fora e gratuitos */
+  const PARTES=[['plataforma','Pagos na plataforma','#245ebc'],['fora','Faturados por fora','#009eff'],['gratis','Gratuitos','#b7b7b7']];
+  const linC=(ano,sub,c)=>{const t=c.plataforma+c.fora+c.gratis,pg=c.plataforma+c.fora;
+    return `<tr><td><b>${ano}</b><br><span style="color:var(--muted);font-size:.75rem">${sub}</span></td><td style="width:34%"><div class="stack" style="margin:0" role="img" aria-label="${ano}: ${PARTES.map(([k,n])=>n+' '+fmt(c[k])).join(', ')}">${PARTES.map(([k,n,cor])=>c[k]?`<div style="width:${c[k]/t*100}%;background:${cor}" data-tip="<b>${ano} · ${n}</b><br>${fmt(c[k])} ingressos (${pct1(c[k]/t)})"></div>`:'').join('')}</div></td>${PARTES.map(([k])=>`<td class="r num">${fmt(c[k])}</td>`).join('')}<td class="r num"><b>${fmt(pg)}</b></td><td class="r num"><b>${pct1(pg/t)}</b></td></tr>`};
+  const antes=[2026,2025].filter(a=>hojeD>EDICOES[a].gratisDesde);
+  const composicao=!temComp?'':`<div class="section-title"><h2>Pagos e gratuitos</h2><p>Quem é cobrado direto pela Porter conta como pago</p></div>
+  <article class="card"><div style="overflow-x:auto"><table style="min-width:680px"><thead><tr><th>Edição</th><th>Composição</th><th class="r">Pagos na plataforma</th><th class="r">Faturados por fora</th><th class="r">Gratuitos</th><th class="r">Total de pagos</th><th class="r">% pagos</th></tr></thead><tbody>
+  ${linC(2027,'até '+fmtDt(dt),comp27)}${linC(2026,'total final',EDICOES[2026])}${linC(2025,'total final',EDICOES[2025])}</tbody></table></div>
+  <div class="legend" style="margin-top:12px">${PARTES.map(([,n,cor])=>`<span><i class="sw" style="background:${cor}"></i>${n}</span>`).join('')}</div>
+  ${antes.length===2?`<p class="note">A ${fmt(hojeD)} dias do evento, 2026 e 2025 também só tinham ingressos pagos. Os gratuitos começaram a sair a ${EDICOES[2026].gratisDesde} dias do evento em 2026 e a ${EDICOES[2025].gratisDesde} dias em 2025.</p>`:''}
+  <p class="note muted">Faturados por fora aparecem com valor zero na ticketeria, mas foram vendidos e cobrados pela Porter: embaixadores, franqueados, flags, caravanas, administradoras e vendas feitas no evento anterior.</p></article>`;
 
   /* Marcos lado a lado */
   const marcos=[[270,'9 meses antes'],[180,'6 meses antes'],[120,'4 meses antes'],[90,'3 meses antes'],[60,'2 meses antes'],[30,'1 mês antes'],[0,'Total final']].filter(m=>m[0]<hojeD);
@@ -576,6 +596,7 @@ function renderIngressos(){
   <div class="grid g3">${card27}${cardAnt(2026)}${cardAnt(2025)}</div>
   <div class="section-title"><h2>2025, 2026 e 2027 lado a lado</h2><p>Comparação pela contagem regressiva até cada evento</p></div>${grafico}
   <div class="grid g2" style="margin-top:16px">${tabela}${ritmo}</div>
+  ${composicao}
   <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos, sem valores</p></div>
   <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}</article>
   ${tt?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">${tt===tot?'Todos os ingressos vendidos':`Tipo conhecido de ${fmt(tt)} ingressos`}</p></div></div>${barra(tipos,tt,'Ingressos por tipo')}${tab('Tipo',tipos,tt)}</article>`:''}</div>`;
