@@ -322,9 +322,11 @@ function valor(fk,k,mes){
   const parts=k.parts.map(([met,lbl,semMeta])=>{const r=row(f,met,mes)||{};return{lbl:lbl||met,semMeta,real:r.real??null,meta:r.meta??null}}).filter(p=>!p.semMeta||p.real!=null); // "Sem origem" soma no resultado, não tem meta própria e some nos meses sem esse dado
   const tri=metaTri(fk,k,mes);
   const metas=parts.filter(p=>!p.semMeta).map(p=>p.meta), reals=parts.map(p=>p.real);
-  if(tri) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
+  // Contratos do Comercial com meta só em uma origem (jan a set/2026: a meta total ficou na linha Inbound): a meta vale para o total de Marketing
+  const soTotal=fk==='comercial'&&k.id==='contratos'&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
+  if(tri||soTotal) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
   const real=reals.every(v=>v==null)?null:reals.reduce((a,v)=>a+(v||0),0);
-  const metaFaltando=!tri&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
+  const metaFaltando=!tri&&!soTotal&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
   const metaBase=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
   const meta=tri?.mesRecuperacao?.[mes]??metaBase;
   const recup=meta!=null&&metaBase!=null?meta-metaBase:0;
