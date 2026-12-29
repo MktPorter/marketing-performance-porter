@@ -5,7 +5,8 @@ Painel do time de Performance da Porter (site, Comercial e Expansão), publicado
 ## Arquivos
 - `index.html`: a página. Não precisa de build.
 - `data.json`: os números. É regravado todo dia pela rodada automática das 9h a partir da planilha "Base - Dashboard Performance".
-- `build_data.py`: gera o `data.json` a partir das abas Base e Canais da planilha.
+- `build_data.py`: gera o `data.json` a partir das abas Base, Canais e Ingressos da planilha.
+- `ingressos.py`: calcula os ingressos do Porter Summit 2027 (Blueticket + boletos da VENDA INGRESSOS 2027) para a aba Ingressos da planilha. As regras de contagem estão no começo do arquivo.
 
 ## Publicar
 Settings → Pages → Source: "Deploy from a branch" → branch `main`, pasta `/ (root)`.
