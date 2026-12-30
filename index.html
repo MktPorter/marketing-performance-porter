@@ -479,7 +479,9 @@ function serieChart(fk){
   const btns=DEF[fk].kpis.map(x=>`<button aria-pressed="${x.id===SERIE[fk]}" data-serie="${fk}:${x.id}">${x.label}</button>`).join('');
   const comMeta=pts.filter(p=>p.real!=null&&p.meta!=null&&!p.and), bat=comMeta.filter(p=>p.real>=p.meta).length;
   const regraNota=fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&(ANO*100+1<REGRA_MQL_DESDE||temA&&AA*100+1<REGRA_MQL_DESDE);
-  const resumo=comMeta.length?`${k.label}: meta batida em ${bat} de ${comMeta.length} meses fechados com meta`:`${k.label} mês a mês`;
+  const andBat=pts.find(p=>p.and&&p.real!=null&&p.meta!=null&&p.real>=p.meta); // mês em andamento que já passou da meta
+  const fech=comMeta.length?(andBat?`${bat} de ${comMeta.length} meses fechados com meta bateram`:`meta batida em ${bat} de ${comMeta.length} meses fechados com meta`):'';
+  const resumo=andBat?`${k.label}: ${MESES[andBat.m-1].toLowerCase()} já bateu a meta${fech?'; '+fech:''}`:(fech?`${k.label}: ${fech}`:`${k.label} mês a mês`);
   return `<article class="card"><div class="card-head"><div><h3>${resumo}</h3><p class="sub">${ANO}, barras com o resultado e traço azul-marinho com a meta${temA?`; pontos cinza com o mesmo mês de ${AA}`:''}</p></div><div class="seg no-present-hide">${btns}</div></div>
   <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${k.label} por mês em ${ANO}"><defs><pattern id="hatch-${fk}" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e9eff8"/><rect width="4" height="8" fill="#bdcfeb"/></pattern></defs>${g}</svg>
   <div class="legend" style="margin-top:6px"><span><i class="sw real"></i>Resultado</span><span><i class="sw proj"></i>Ritmo do mês em andamento</span><span><i class="sw meta"></i>Meta</span>${temA?`<span><i class="sw" style="background:#fff;border:2px solid #888888;border-radius:50%"></i>${AA}</span>`:''}</div>${regraNota?`<p class="note muted" style="font-size:.75rem">${NOTA_REGRA}</p>`:''}</article>`;
