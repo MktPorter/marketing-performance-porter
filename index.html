@@ -227,7 +227,7 @@ body.present .hint-present{display:block}
       <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
       <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
       <dt>Cliques</dt><dd>Sessões no site vindas de todos os canais (pago, orgânico, direto e outros), no GA4.</dd>
-      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
+      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio é dividido em 60% pago e 40% orgânico (origem parcialmente estimada), e lead de campanha de franquia não entra.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
       <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Em 2025, 200 ingressos foram vendidos no dia do evento anterior: eles já estão dentro do total de 2.833 e não são somados. Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
@@ -294,7 +294,9 @@ function noAno(a,fn){const o=ANO;ANO=a;try{return fn()}finally{ANO=o}}
 const temAno=a=>D.base.some(r=>r.ano===a&&r.real!=null);
 const mesAno=(m,a)=>`${MES3[m-1]}/${String(a).slice(2)}`;
 const regraAntiga=(fk,k,a,m)=>fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&a*100+m<REGRA_MQL_DESDE;
-const NOTA_REGRA='Até set/2026 o MQL e o SQL do Comercial seguiam outra regra de origem (sem o grupo “sem origem”). Os números desses meses não foram recalculados: compare com cautela.';
+const NOTA_REGRA='Até set/2026 o MQL e o SQL do Comercial seguiam outra regra de origem. Os números desses meses não foram recalculados: compare com cautela.';
+const NOTA_ESTIMADA='Origem parcialmente estimada: desde out/2026, os leads sem registro de origem entram 60% no pago e 40% no orgânico.';
+const estimada=(fk,k,a,m)=>fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&a*100+m>=REGRA_MQL_DESDE;
 function yoy(fk,k,mes){
   const a=ANO-1;if(!temAno(a))return null;
   const v=valor(fk,k,mes), p=noAno(a,()=>valor(fk,k,mes));
@@ -390,7 +392,7 @@ function kpiCard(fk,k){
     <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
     ${bullet(c)}
     <div class="legend"><span><i class="sw real"></i>Resultado</span>${c.and?'<span><i class="sw proj"></i>Ritmo até o fim do mês</span>':''}${c.meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
-    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}</article>`;
+    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}${estimada(fk,k,ANO,MES)?`<p class="note muted" style="font-size:.72rem">${NOTA_ESTIMADA}</p>`:''}</article>`;
 }
 
 /* ---------- Manchetes (copy) ---------- */
