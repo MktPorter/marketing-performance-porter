@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Marketing de Performance Porter</title>
+<meta name="claude:search" content="Painel de performance de marketing com metas e resultados mensais de site, comercial e expansão. Mostra cards com resultado, meta e ritmo do mês, tendência do ano, funil MQL, SQL e contratos e cliques por canal. Tem modo apresentação para reuniões.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  /* Design system Porter (Manual de Marca v1.0, 2026) */
+  --marinho:#191248; --marinho-90:#302a5a; --marinho-80:#47416d; --marinho-20:#d1d0da;
+  --porter:#245ebc; --porter-30:#bdcfeb; --porter-20:#d3dff2; --porter-10:#e9eff8;
+  --piscina:#009eff; --ceu:#7cdcff; --chiclete:#b7e3f9; --gelo:#b2c8f7; --limao:#d3f482;
+  --preto:#101010; --preto-70:#585858; --preto-50:#888888; --preto-30:#b7b7b7; --preto-10:#e7e7e7; --neve:#f2f0f1;
+  --bg:var(--neve); --card:#fff; --ink:var(--preto); --muted:var(--preto-70); --faint:var(--preto-50);
+  --line:var(--preto-10); --line2:#efeeef;
+  --brand:var(--porter); --brand-dk:var(--marinho); --brand-md:var(--porter-30); --brand-lt:var(--porter-20); --brand-xl:var(--porter-10);
+  --good:var(--marinho); --good-bg:var(--limao); --warn:var(--marinho); --warn-bg:var(--chiclete); --bad:#fff; --bad-bg:var(--marinho);
+  --neutral-bg:var(--preto-10);
+  --r:16px; --r-sm:12px;
+  --shadow:0 1px 2px rgba(25,18,72,.05),0 6px 20px rgba(25,18,72,.06);
+  --fs:15px;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+
+/* Cabeçalho */
+.top{background:var(--marinho);color:#fff;position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:72px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-right:auto;min-width:0}
+.brand .meta{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+.brand img{height:30px;width:auto;display:block;margin:6px 0}
+.brand .div{width:1px;align-self:stretch;background:var(--marinho-80);margin:4px 0}
+.brand-txt{display:flex;flex-direction:column}
+.brand small{font-size:.8rem;font-weight:400;color:var(--ceu)}
+.brand h1{margin:0;font-size:1.75rem;font-weight:700;line-height:1.15;letter-spacing:-.01em;color:#fff}
+.month{display:flex;align-items:center;background:var(--marinho-90);border:1px solid var(--marinho-80);border-radius:999px;padding:2px}
+.month button{border:0;background:transparent;width:28px;height:28px;border-radius:999px;font-size:1rem;color:#fff}
+.month button:hover:not(:disabled){background:var(--marinho-80)}
+.month button:disabled{opacity:.3;cursor:default}
+.month span{min-width:118px;text-align:center;font-weight:600;font-size:.85rem}
+.fresh{font-size:.8rem;color:var(--marinho-20);text-align:left;line-height:1.3}
+.fresh b{color:#fff;font-weight:600}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-size:.85rem;font-weight:500;display:inline-flex;gap:8px;align-items:center}
+.btn:hover{border-color:var(--brand);color:var(--brand-dk)}
+.btn.primary{background:var(--limao);border-color:var(--limao);color:var(--marinho);font-weight:600}
+.btn.primary:hover{background:#e0f7a8;border-color:#e0f7a8;color:var(--marinho)}
+.btn:focus-visible,.tab:focus-visible,.month button:focus-visible,.seg button:focus-visible{outline:2px solid var(--piscina);outline-offset:2px}
+
+/* Abas */
+.tabs{display:flex;gap:4px;padding:0 28px;max-width:1280px;margin:0 auto}
+.tab{border:0;background:transparent;padding:12px 18px 14px;font-weight:400;color:var(--marinho-20);border-bottom:3px solid transparent;font-size:.95rem}
+.tab:hover{color:#fff}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--limao);font-weight:600}
+
+main.wrap{padding-top:36px;padding-bottom:56px}
+section[hidden]{display:none}
+
+/* Manchete */
+.headline{margin:0 0 8px;font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.15;max-width:920px;color:var(--marinho)}
+.dek{margin:0 0 28px;color:var(--preto-70);font-size:1.05rem;font-weight:300;max-width:860px}
+
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){.g4{grid-template-columns:1fr}}
+@media (max-width:960px){.g3,.g2{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:1rem;font-weight:600;color:var(--marinho)}
+.card .sub{margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.section-title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:32px 0 12px}
+.section-title h2{margin:0;font-size:1.2rem;font-weight:600;color:var(--marinho)}
+.section-title p{margin:0;color:var(--muted);font-size:.85rem}
+
+/* KPI */
+.kpi .big{font-size:2.8rem;font-weight:700;letter-spacing:-.03em;line-height:1;margin:6px 0 4px;color:var(--marinho)}
+.kpi .of{color:var(--muted);font-size:.9rem}
+.kpi .of b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill i{font-style:normal;font-size:.8rem}
+.s-good{background:var(--good-bg);color:var(--good)}
+.s-warn{background:var(--warn-bg);color:var(--warn)}
+.s-bad{background:var(--bad-bg);color:var(--bad)}
+.s-none{background:var(--neutral-bg);color:var(--muted)}
+
+.bullet{position:relative;height:14px;background:var(--line2);border-radius:999px;margin:16px 0 8px;overflow:visible}
+.bullet .proj{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:repeating-linear-gradient(135deg,var(--porter-30) 0 6px,var(--porter-10) 6px 12px)}
+.bullet .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--brand)}
+.bullet .tick{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--marinho);border-radius:2px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sw.real{background:var(--brand)} .sw.proj{background:repeating-linear-gradient(135deg,var(--porter-30) 0 3px,var(--porter-10) 3px 6px);border:1px solid var(--porter-30)} .sw.meta{width:3px;height:12px;background:var(--marinho);border-radius:2px}
+.note{margin:12px 0 0;font-size:.85rem;color:var(--ink)}
+.note.muted{color:var(--muted)}
+.split{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.split div{flex:1;min-width:0}
+.split small{display:block;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.split b{font-size:1.05rem;font-weight:600}
+.split em{font-style:normal;font-size:.75rem;color:var(--muted)}
+
+/* Resumo por frente */
+.front-card h3{font-size:1.05rem;display:flex;align-items:center;justify-content:space-between}
+.front-card h3 a{font-size:.8rem;font-weight:500;color:var(--brand-dk);text-decoration:none}
+.front-card h3 a:hover{text-decoration:underline}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line2)}
+.row:first-of-type{border-top:0}
+.row .lbl{font-size:.85rem;font-weight:500}
+.row .val{font-size:.85rem;text-align:right}
+.row .val b{font-size:1.05rem}
+.row .mini{grid-column:1/-1;height:8px;margin:2px 0 0}
+.row .mini .tick{top:-3px;bottom:-3px;width:2px;margin-left:-1px}
+.row .st{grid-column:1/-1;font-size:.75rem}
+.row .st .pill+.pill{margin-top:4px}
+
+/* Gráficos */
+.seg{display:inline-flex;background:var(--brand-xl);border:1px solid var(--line);border-radius:999px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--brand-dk);box-shadow:0 1px 3px rgba(13,27,42,.12);font-weight:600}
+svg text{font-family:Poppins,system-ui,sans-serif}
+.chart{width:100%;height:auto;display:block}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:.8rem;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .1s;z-index:50;line-height:1.4;max-width:240px}
+.tip b{font-weight:600}
+.hitd:hover{fill:rgba(36,94,188,.08)}
+
+/* Funil */
+.funnel{display:flex;align-items:stretch;gap:0}
+.fstep{flex:1;text-align:center;padding:14px 8px;background:var(--porter-10);border-radius:var(--r-sm)}
+.fstep:last-child{background:var(--marinho);color:#fff}.fstep:last-child small{color:var(--ceu)}
+.fstep small{display:block;font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.fstep b{display:block;font-size:1.8rem;font-weight:700;letter-spacing:-.02em;color:inherit}
+.fstep{color:var(--marinho)}
+.farrow{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 10px;min-width:92px;color:var(--brand-dk)}
+.farrow b{font-size:1.05rem;font-weight:700}
+.farrow small{font-size:.7rem;color:var(--muted);text-align:center;line-height:1.2}
+.farrow span{font-size:1.2rem;line-height:1}
+
+/* Tabela de canais */
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line2)}
+td.r,th.r{text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+.up{color:var(--porter);font-weight:600} .down{color:var(--preto-70)}
+.yoy{font-size:.8rem;color:var(--muted)} .yoy b{color:var(--text,#191248)} .yoy small{display:block;margin-top:2px;font-size:.72rem}
+.stack{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:4px 0 16px}
+.stack div{height:100%}
+
+/* Rodapé */
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:.8rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 20px;margin-top:32px}
+details summary{cursor:pointer;font-weight:600;font-size:.9rem}
+dl{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;margin:14px 0 4px;font-size:.85rem}
+dt{font-weight:600} dd{margin:0;color:var(--muted)}
+@media (max-width:700px){dl{grid-template-columns:1fr}.fresh{text-align:left}}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:700px){
+  .wrap{padding:0 16px}.tabs{padding:0 8px;overflow-x:auto}.tab{padding:12px 12px 14px;white-space:nowrap}
+  .headline{font-size:1.4rem}.card{padding:16px}
+  .funnel{flex-direction:column}.farrow{flex-direction:row;gap:8px;padding:6px 0;min-width:0}.farrow span{transform:rotate(90deg)}
+  .section-title{flex-direction:column;align-items:flex-start;gap:2px}
+  .card-head{flex-wrap:wrap}.month span{min-width:104px}
+  .top{position:static}.brand{gap:12px}.brand img{height:22px}.brand h1{font-size:1.35rem}
+}
+
+/* Modo apresentação */
+body.present{--fs:19px}
+body.present .wrap,body.present .tabs{max-width:1600px}
+body.present .fresh .hide-present, body.present details, body.present footer, body.present .no-present{display:none}
+body.present .headline{font-size:2.2rem}
+.hint-present{display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:.75rem;opacity:.85}
+body.present .hint-present{display:block}
+.hint-present{background:var(--marinho)}
+.tip{background:var(--marinho)}
+@media print{.top{position:static}.btn,.month button{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1 id="titulo">Marketing de Performance Porter</h1>
+      <div class="meta">
+      <div class="month" role="group" aria-label="Mês">
+        <button id="prev" aria-label="Mês anterior">‹</button>
+        <span id="mlabel" class="num">—</span>
+        <button id="next" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="fresh" id="fresh"></div>
+      </div>
+    </div>
+    <button class="btn primary" id="present" title="Atalho: tecla P">▶ Apresentar</button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="resumo">Resumo</button>
+    <button class="tab" role="tab" data-tab="site">Site</button>
+    <button class="tab" role="tab" data-tab="comercial">Comercial</button>
+    <button class="tab" role="tab" data-tab="expansao">Expansão</button>
+    <button class="tab" role="tab" data-tab="ingressos">Ingressos</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="s-resumo" data-tab="resumo"></section>
+  <section id="s-site" data-tab="site" hidden></section>
+  <section id="s-comercial" data-tab="comercial" hidden></section>
+  <section id="s-expansao" data-tab="expansao" hidden></section>
+  <section id="s-ingressos" data-tab="ingressos" hidden></section>
+
+  <details>
+    <summary>Como ler este painel</summary>
+    <dl>
+      <dt>Meta</dt><dd>Objetivo do mês, definido pelo time. A marca azul-marinho na barra mostra onde ela está. Em contratos de origem Marketing, a meta do 4º trimestre de 2026 é 51 (17 por mês). Dezembro mostra 21 porque inclui 4 para recuperar outubro e novembro, sem mudar os 51.</dd>
+      <dt>Ritmo</dt><dd>Quanto o mês deve fechar se o ritmo de até agora continuar (resultado ÷ dias passados × dias do mês). Aparece só no mês em andamento, como a parte listrada da barra.</dd>
+      <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
+      <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
+      <dt>Cliques</dt><dd>Sessões no site vindas de todos os canais (pago, orgânico, direto e outros), no GA4.</dd>
+      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio aparece em "Sem origem" e conta no total, e lead de campanha de franquia não entra.</dd>
+      <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
+      <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
+      <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Em 2025, 200 ingressos foram vendidos no dia do evento anterior: eles já estão dentro do total de 2.833 e não são somados. Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
+      <dt>Fontes</dt><dd>Comercial: Odoo e planilha de contratos. Expansão: RD Station CRM e planilha de vendas. Site: Google Analytics 4. Ingressos: Sympla (2025 e 2026) e Blueticket (2027). Receita: Blueticket (bruta) e planilha de vendas de embaixadores, franqueados e flags.</dd>
+    </dl>
+  </details>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div class="tip" id="tip"></div>
+<div class="hint-present">← → troca de aba · Esc sai da apresentação</div>
+
+<script>
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MES3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const TABS=['resumo','site','comercial','expansao','ingressos'];
+const nf=new Intl.NumberFormat('pt-BR');
+const fmt=v=>v==null?'—':nf.format(Math.round(v));
+const pct=v=>v==null?'—':Math.round(v*100)+'%';
+const pct1=v=>v==null?'—':(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let D=null, ANO=new Date().getFullYear(), MES=1, TAB='resumo', DATA_DIA=null, SERIE={site:'views',comercial:'mql',expansao:'mql'};
+
+/* ---------- Indicadores ---------- */
+const DEF={
+  site:{nome:'Site',frente:'Blog e site',kpis:[
+    {id:'views',label:'Views',sub:'Visualizações de página no site e no blog',parts:[['Views']]},
+    {id:'cliques',label:'Cliques',sub:'Sessões vindas de todos os canais',parts:[['Cliques (todos os canais)']]},
+  ]},
+  comercial:{nome:'Comercial',frente:'Comercial',kpis:[
+    {id:'mql',label:'MQL',sub:'Leads qualificados pelo marketing',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico'],['MQL sem rastro','Sem origem',true]]},
+    {id:'sql',label:'SQL',sub:'Leads aceitos pelo time comercial',parts:[['SQL pago','Pago'],['SQL orgânico','Orgânico'],['SQL sem rastro','Sem origem',true]]},
+    {id:'contratos',label:'Contratos',sub:'Fechados no mês, sem reabertura',parts:[['Contratos Inbound','Inbound'],['Contratos Eventos','Eventos'],['Contratos Embaixadores','Embaixadores']]},
+  ]},
+  expansao:{nome:'Expansão',frente:'Expansão',kpis:[
+    {id:'mql',label:'MQL',sub:'Leads de franquia qualificados',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico']]},
+    {id:'sql',label:'SQL',sub:'Leads aceitos pelo time de Expansão',parts:[['SQL pago','Pago'],['SQL orgânico','Orgânico']]},
+    {id:'contratos',label:'Contratos',sub:'Franquias vendidas, confirmadas com o vendedor',parts:[['Contratos']]},
+  ]},
+};
+
+/* Metas de contratos de origem Marketing por trimestre.
+   A meta do trimestre é fixa: NÃO é a soma das metas mostradas em cada mês.
+   Em mesRecuperacao, a meta do mês inclui o que faltou nos meses anteriores do trimestre. */
+const METAS_TRI={'2026-4':{meta:51,mesRecuperacao:{12:21}}};
+const triDe=m=>Math.ceil(m/3);
+const metaTri=(fk,k,m)=>fk==='comercial'&&k.id==='contratos'?METAS_TRI[ANO+'-'+triDe(m)]||null:null;
+function triResumo(fk,k,m){
+  const c=metaTri(fk,k,m);if(!c)return null;
+  const ini=(triDe(m)-1)*3+1;let real=0;
+  for(let i=ini;i<=m;i++)real+=valor(fk,k,i).real||0;
+  return{n:triDe(m),ini,fim:m,real,meta:c.meta,falta:Math.max(0,c.meta-real)};
+}
+function triTxt(t){
+  const per=t.ini===t.fim?MES3[t.ini-1]:MES3[t.ini-1]+' a '+MES3[t.fim-1];
+  return `${t.n}º trimestre (${per}): <b class="num">${fmt(t.real)}</b> de <b class="num">${fmt(t.meta)}</b> · <b>${pct(t.real/t.meta)}</b> da meta`;
+}
+
+/* ---------- Comparação com o mesmo mês do ano anterior ---------- */
+/* Mês em andamento: compara o ritmo projetado com o mês cheio do ano anterior (não há dado diário do ano anterior).
+   Sem dado no ano anterior = "sem base", nunca zero. MQL/SQL do Comercial: regra de origem atual vale desde out/2026. */
+const REGRA_MQL_DESDE=202610;
+function noAno(a,fn){const o=ANO;ANO=a;try{return fn()}finally{ANO=o}}
+const temAno=a=>D.base.some(r=>r.ano===a&&r.real!=null);
+const mesAno=(m,a)=>`${MES3[m-1]}/${String(a).slice(2)}`;
+const regraAntiga=(fk,k,a,m)=>fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&a*100+m<REGRA_MQL_DESDE;
+const NOTA_REGRA='Até set/2026 o MQL e o SQL do Comercial seguiam outra regra de origem (sem o grupo “sem origem”). Os números desses meses não foram recalculados: compare com cautela.';
+function yoy(fk,k,mes){
+  const a=ANO-1;if(!temAno(a))return null;
+  const v=valor(fk,k,mes), p=noAno(a,()=>valor(fk,k,mes));
+  const ref=v.and?v.proj:v.real, r=(ref!=null&&p.real)?ref/p.real-1:null;
+  return{a,mes,v,p,ref,r,regra:regraAntiga(fk,k,a,mes)};
+}
+const delta=r=>r==null?'':`<span class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${pct(Math.abs(r))}</span>`;
+function yoyTxt(fk,k,mes,curto=false){
+  const y=yoy(fk,k,mes);if(!y)return'';
+  const ma=mesAno(mes,y.a);
+  if(y.p.real==null) return curto?`<span class="st yoy">${ma}: sem base de comparação</span>`:`<p class="note yoy">${ma}: sem base de comparação (o painel não tem esse dado em ${y.a}).</p>`;
+  const reg=y.regra?(curto?' *':`<small>${NOTA_REGRA}</small>`):'';
+  if(curto) return `<span class="st yoy">${ma}: <b class="num">${fmt(y.p.real)}</b>${y.v.and?' no mês cheio':''}${y.r!=null?' · '+delta(y.r)+(y.v.and?' no ritmo':''):''}${reg}</span>`;
+  if(y.v.real==null) return `<p class="note yoy">Em ${ma}: <b class="num">${fmt(y.p.real)}</b>.${reg}</p>`;
+  if(y.v.and) return `<p class="note yoy">Em ${ma} o mês cheio fechou em <b class="num">${fmt(y.p.real)}</b>. Até agora são <b>${pct(y.v.real/y.p.real)}</b> disso; no ritmo atual, ${delta(y.r)} contra ${ma}.${reg}</p>`;
+  return `<p class="note yoy">Em ${ma}: <b class="num">${fmt(y.p.real)}</b> · ${delta(y.r)} contra o mesmo mês do ano anterior.${reg}</p>`;
+}
+
+function row(frente,metrica,mes){return D.base.find(r=>r.ano===ANO&&r.mes===mes&&r.frente===frente&&r.metrica===metrica)}
+function diasNoMes(m){return new Date(ANO,m,0).getDate()}
+function emAndamento(m){return DATA_DIA&&DATA_DIA.ano===ANO&&DATA_DIA.mes===m&&DATA_DIA.dia<diasNoMes(m)}
+
+function valor(fk,k,mes){
+  const f=DEF[fk].frente;
+  const parts=k.parts.map(([met,lbl,semMeta])=>{const r=row(f,met,mes)||{};return{lbl:lbl||met,semMeta,real:r.real??null,meta:r.meta??null}}).filter(p=>!p.semMeta||p.real!=null); // "Sem origem" soma no resultado, não tem meta própria e some nos meses sem esse dado
+  const tri=metaTri(fk,k,mes);
+  const metas=parts.filter(p=>!p.semMeta).map(p=>p.meta), reals=parts.map(p=>p.real);
+  // Contratos do Comercial com meta só em uma origem (jan a set/2026: a meta total ficou na linha Inbound): a meta vale para o total de Marketing
+  const soTotal=fk==='comercial'&&k.id==='contratos'&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
+  if(tri||soTotal) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
+  const real=reals.every(v=>v==null)?null:reals.reduce((a,v)=>a+(v||0),0);
+  const metaFaltando=!tri&&!soTotal&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
+  const metaBase=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
+  const meta=tri?.mesRecuperacao?.[mes]??metaBase;
+  const recup=meta!=null&&metaBase!=null?meta-metaBase:0;
+  const and=emAndamento(mes);
+  const proj=(and&&real!=null)?real/DATA_DIA.dia*diasNoMes(mes):real;
+  const ref=and?proj:real;
+  const ratio=(meta&&ref!=null)?ref/meta:null;
+  let st='none';
+  if(ratio!=null) st=ratio>=1?'good':ratio>=.85?'warn':'bad';
+  let cmp=null;
+  if(metaFaltando){
+    const ps=parts.filter(p=>p.meta!=null);
+    const cr=ps.every(p=>p.real==null)?null:ps.reduce((a,p)=>a+(p.real||0),0);
+    const cm=ps.reduce((a,p)=>a+p.meta,0);
+    const cp=(and&&cr!=null)?cr/DATA_DIA.dia*diasNoMes(mes):cr;
+    const cref=and?cp:cr, crat=(cm&&cref!=null)?cref/cm:null;
+    cmp={lbl:ps.map(p=>p.lbl).join(' + '),real:cr,meta:cm,proj:cp,and,ratio:crat,st:crat==null?'none':crat>=1?'good':crat>=.85?'warn':'bad',parts:ps,metaFaltando:false};
+  }
+  return{real,meta,metaBase,recup,proj,and,ratio,st,parts,metaFaltando,cmp};
+}
+function statusTxt(v){
+  if(v.real==null) return['none','○','Sem dado ainda'];
+  if(v.meta==null) return['none','○',v.metaFaltando?'Meta parcial':'Sem meta definida'];
+  if(v.and) return v.st==='good'?['good','▲','No ritmo']:v.st==='warn'?['warn','●','Atenção']:['bad','▼','Abaixo do ritmo'];
+  return v.st==='good'?['good','✓','Meta batida']:v.st==='warn'?['warn','●','Quase lá']:['bad','▼','Abaixo da meta'];
+}
+function pill(v){const[c,i,t]=statusTxt(v);return `<span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}</span>`}
+
+function bullet(v,cls=''){
+  if(v.real==null) return `<div class="bullet ${cls}"></div>`;
+  const max=Math.max(v.meta||0,v.real,v.proj||0)*1.08||1;
+  const w=x=>Math.min(100,x/max*100).toFixed(1)+'%';
+  return `<div class="bullet ${cls}" role="img" aria-label="Resultado ${fmt(v.real)}${v.meta?' de meta '+fmt(v.meta):''}">
+    ${v.and&&v.proj>v.real?`<div class="proj" style="width:${w(v.proj)}"></div>`:''}
+    <div class="fill" style="width:${w(v.real)}"></div>
+    ${v.meta?`<div class="tick" style="left:${w(v.meta)}"></div>`:''}</div>`;
+}
+
+function noteTxt(v,k,pre=''){
+  if(v.real==null) return `<p class="note muted">O resultado deste mês ainda não entrou na base.</p>`;
+  if(v.and){
+    const falta=v.meta?Math.max(0,v.meta-v.real):null;
+    const diasRest=diasNoMes(MES)-DATA_DIA.dia;
+    let s=`${pre}Neste ritmo, o mês fecha em <b class="num">${fmt(v.proj)}</b>`+(v.meta?` (<b>${pct(v.ratio)}</b> da meta).`:'.');
+    if(v.meta&&falta>0&&diasRest>0) s+=` Faltam <b class="num">${fmt(falta)}</b> em ${diasRest} dias, cerca de <b class="num">${fmt(Math.ceil(falta/diasRest))}</b> por dia.`;
+    else if(v.meta&&falta===0) s+=` A meta do mês já foi alcançada.`;
+    return `<p class="note">${s}</p>`;
+  }
+  if(!v.meta) return `<p class="note muted">${v.metaFaltando?'Meta incompleta: falta meta em parte da quebra.':'Sem meta cadastrada para este mês.'}</p>`;
+  const d=v.real-v.meta;
+  return `<p class="note">${pre}Fechou em <b>${pct(v.real/v.meta)}</b> da meta, <b class="num">${fmt(Math.abs(d))}</b> ${d>=0?'acima':'abaixo'}.</p>`;
+}
+
+function kpiCard(fk,k){
+  const v=valor(fk,k,MES), c=v, s=v.cmp, t=triResumo(fk,k,MES);
+  const triHtml=t?`${v.recup>0?`<p class="note muted">Meta do mês: ${fmt(v.metaBase)} + ${fmt(v.recup)} para recuperar os meses anteriores do trimestre.</p>`:''}<p class="note">${triTxt(t)}${t.falta?`. Faltam <b class="num">${fmt(t.falta)}</b>.`:'.'}</p>`:'';
+  const split=k.parts.length>1?`<div class="split">${v.parts.map(p=>`<div><small>${esc(p.lbl)}</small><b class="num">${fmt(p.real)}</b>${p.meta!=null?` <em class="num">/ ${fmt(p.meta)}</em>`:''}</div>`).join('')}</div>`:'';
+  return `<article class="card kpi">
+    <div class="card-head"><div><h3>${k.label}</h3><p class="sub">${k.sub}</p></div>${pill(c)}</div>
+    <div class="big num">${fmt(v.real)}</div>
+    <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
+    ${bullet(c)}
+    <div class="legend"><span><i class="sw real"></i>Resultado</span>${c.and?'<span><i class="sw proj"></i>Ritmo até o fim do mês</span>':''}${c.meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
+    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}</article>`;
+}
+
+/* ---------- Manchetes (copy) ---------- */
+function manchete(fk){
+  const vs=DEF[fk].kpis.map(k=>{const t=valor(fk,k,MES);return{k,v:t}}).filter(x=>x.v.real!=null&&x.v.meta!=null);
+  const nome=DEF[fk].nome, mes=MESES[MES-1].toLowerCase();
+  if(!vs.length) return[`${nome}: ainda sem resultado com meta em ${mes}`,'Assim que os números do mês entrarem na base, o painel compara cada indicador com a meta.'];
+  const and=vs[0].v.and;
+  const ok=vs.filter(x=>x.v.st==='good'), ruim=vs.filter(x=>x.v.st==='bad');
+  const best=[...vs].sort((a,b)=>b.v.ratio-a.v.ratio)[0], worst=[...vs].sort((a,b)=>a.v.ratio-b.v.ratio)[0];
+  let h;
+  if(vs.length===1) h=and?(ok.length?`${best.k.label} no ritmo de bater a meta de ${mes}`:`${best.k.label} ainda fora do ritmo da meta de ${mes}`):(ok.length?`${best.k.label} bateu a meta de ${mes}`:`${best.k.label} ficou abaixo da meta de ${mes}`);
+  else if(ok.length===vs.length) h=and?`${nome} no ritmo de bater todas as metas de ${mes}`:`${nome} bateu todas as metas de ${mes}`;
+  else if(!ok.length) h=and?`${nome} ainda não está no ritmo de nenhuma meta de ${mes}`:`${nome} ficou abaixo da meta em todos os indicadores de ${mes}`;
+  else h=and?`${best.k.label} puxa ${nome}; ${worst.k.label} pede atenção`:`${best.k.label} bateu a meta; ${worst.k.label} ficou para trás`;
+  const ref=and?'no ritmo atual':'no fechamento';
+  const dek=`${best.k.label} está em ${pct(best.v.ratio)} da meta ${ref}`+(worst!==best?`, e ${worst.k.label} em ${pct(worst.v.ratio)}.`:'.')+(and?` Dados até o dia ${DATA_DIA.dia} de ${mes}.`:'');
+  return[h,dek];
+}
+
+/* ---------- Resumo ---------- */
+function renderResumo(){
+  const todos=[];
+  for(const fk of ['site','comercial','expansao']) for(const k of DEF[fk].kpis){const t=valor(fk,k,MES),v=t;if(v.real!=null&&v.meta!=null)todos.push({fk,k,v})}
+  const and=emAndamento(MES), mes=MESES[MES-1];
+  const ok=todos.filter(x=>x.v.st==='good').length;
+  let h,dek;
+  if(!todos.length){h=`${mes}: aguardando os primeiros números`;dek='Nenhum indicador com resultado e meta neste mês ainda.'}
+  else{
+    h=and?`${mes} até agora: ${ok} de ${todos.length} indicadores no ritmo da meta`:`${mes}: ${ok} de ${todos.length} metas batidas`;
+    const ord=[...todos].sort((a,b)=>b.v.ratio-a.v.ratio);
+    const t=ord[0], b=ord[ord.length-1];
+    dek=`Destaque: ${t.k.label} de ${DEF[t.fk].nome} em ${pct(t.v.ratio)} da meta. Ponto de atenção: ${b.k.label} de ${DEF[b.fk].nome} em ${pct(b.v.ratio)}.`+(and?` Projeções com dados até o dia ${DATA_DIA.dia}.`:'');
+  }
+  const cards=['site','comercial','expansao'].map(fk=>{
+    const rows=DEF[fk].kpis.map(k=>{const v0=valor(fk,k,MES),v=v0,tr=triResumo(fk,k,MES);const[c,i,t]=statusTxt(v);
+      return `<div class="row"><span class="lbl">${k.label}</span><span class="val"><b class="num">${fmt(v.real)}</b>${v.meta!=null?` <span class="num" style="color:var(--muted)">/ ${fmt(v.meta)}</span>`:''}</span>
+      ${bullet(v,'mini')}<span class="st"><span class="pill s-${c}"><i aria-hidden="true">${i}</i>${t}${v.ratio!=null?' · '+pct(v.ratio):''}</span></span>${tr?`<span class="st">${triTxt(tr)}</span>`:''}${yoyTxt(fk,k,MES,true)}</div>`}).join('');
+    const nr=DEF[fk].kpis.some(k=>{const y=yoy(fk,k,MES);return y&&y.regra&&y.p.real!=null});
+    return `<article class="card front-card"><h3>${DEF[fk].nome}<a href="#${fk}" data-go="${fk}">Ver detalhes →</a></h3>${rows}${nr?`<p class="note muted" style="font-size:.72rem">* ${NOTA_REGRA}</p>`:''}</article>`}).join('');
+  const ing=cardIngressos();
+  document.getElementById('s-resumo').innerHTML=`<h2 class="headline">${esc(h)}</h2><p class="dek">${esc(dek)}</p><div class="grid ${ing?'g4':'g3'}">${cards}${ing}</div>
+  <div class="section-title"><h2>Funil do mês</h2><p>Quanto de cada etapa avança para a próxima</p></div>
+  <div class="grid g2">${funil('comercial')}${funil('expansao')}</div>`;
+}
+
+/* ---------- Funil ---------- */
+function funil(fk){
+  const g=id=>valor(fk,DEF[fk].kpis.find(k=>k.id===id),MES).real;
+  const m=g('mql'),s=g('sql'),c=g('contratos');
+  const tx=(a,b)=>a&&b!=null?b/a:null;
+  return `<article class="card"><div class="card-head"><div><h3>${DEF[fk].nome}</h3><p class="sub">MQL → SQL → Contrato, em ${MESES[MES-1].toLowerCase()}</p></div></div>
+  <div class="funnel"><div class="fstep"><small>MQL</small><b class="num">${fmt(m)}</b></div>
+  <div class="farrow"><span>→</span><b>${pct1(tx(m,s))}</b><small>viram SQL</small></div>
+  <div class="fstep"><small>SQL</small><b class="num">${fmt(s)}</b></div>
+  <div class="farrow"><span>→</span><b>${pct1(tx(s,c))}</b><small>viram contrato</small></div>
+  <div class="fstep"><small>Contratos</small><b class="num">${fmt(c)}</b></div></div>
+  <p class="note muted" style="font-size:.75rem">Taxas no mesmo mês. Parte dos contratos vem de leads de meses anteriores, então a taxa SQL → contrato é aproximada.</p></article>`;
+}
+
+/* ---------- Série 12 meses ---------- */
+function serieChart(fk){
+  const k=DEF[fk].kpis.find(x=>x.id===SERIE[fk]);
+  const pts=[];for(let m=1;m<=12;m++){const v=valor(fk,k,m);pts.push({m,...v})}
+  const AA=ANO-1, temA=temAno(AA), pp=temA?noAno(AA,()=>pts.map(p=>valor(fk,k,p.m).real)):Array(12).fill(null);
+  const W=1000,H=300,L=56,R=16,T=20,B=36,iw=W-L-R,ih=H-T-B;
+  const max=Math.max(1,...pts.map(p=>Math.max(p.real||0,p.meta||0,p.and?p.proj||0:0)),...pp.map(v=>v||0))*1.1;
+  const nice=niceMax(max), y=v=>T+ih-(v/nice)*ih, bw=iw/12;
+  let g='';
+  for(let i=0;i<=4;i++){const v=nice*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#efeeef"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#888888">${fmtK(v)}</text>`}
+  pts.forEach((p,i)=>{
+    const x=L+i*bw+bw*.2,w=bw*.6,sel=p.m===MES;
+    if(p.and&&p.proj>p.real) g+=`<rect x="${x}" y="${y(p.proj)}" width="${w}" height="${y(p.real)-y(p.proj)}" fill="url(#hatch-${fk})" rx="4"/>`;
+    if(p.real!=null) g+=`<rect x="${x}" y="${y(p.real)}" width="${w}" height="${T+ih-y(p.real)}" fill="${sel?'#191248':'#245ebc'}" rx="4"/>`;
+    if(p.meta!=null) g+=`<line x1="${x-6}" x2="${x+w+6}" y1="${y(p.meta)}" y2="${y(p.meta)}" stroke="#191248" stroke-width="3" stroke-linecap="round"/>`;
+    g+=`<text x="${x+w/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="${sel?'#191248':'#888888'}" font-weight="${sel?600:400}">${MES3[i]}</text>`;
+    g+=`<rect class="hit" x="${L+i*bw}" y="${T}" width="${bw}" height="${ih}" fill="transparent" data-tip="<b>${MESES[i]} ${ANO}</b><br>Resultado: ${fmt(p.real)}${p.meta!=null?'<br>Meta: '+fmt(p.meta)+' ('+pct(p.real!=null?p.real/p.meta:null)+')':''}${p.and?'<br>Ritmo: '+fmt(p.proj):''}${temA?'<br>'+MESES[i]+' '+AA+': '+(pp[i]!=null?fmt(pp[i])+(regraAntiga(fk,k,AA,p.m)?' (regra antiga)':''):'sem base'):''}"/>`;
+  });
+  if(temA){
+    const cx=i=>L+i*bw+bw/2;let seg=[],segs=[];
+    pp.forEach((v,i)=>{if(v!=null)seg.push(`${cx(i)},${y(v)}`);else if(seg.length){segs.push(seg);seg=[]}});if(seg.length)segs.push(seg);
+    const lines=segs.map(sg=>`<polyline points="${sg.join(' ')}" fill="none" stroke="#b7b7b7" stroke-width="2" stroke-dasharray="5 4" pointer-events="none"/>`).join('');
+    const dots=pp.map((v,i)=>v==null?'':`<circle cx="${cx(i)}" cy="${y(v)}" r="5" fill="#fff" stroke="#888888" stroke-width="2" pointer-events="none"/>`).join('');
+    g=g.replace(/(<rect class="hit")/,lines+dots+'$1');
+  }
+  const btns=DEF[fk].kpis.map(x=>`<button aria-pressed="${x.id===SERIE[fk]}" data-serie="${fk}:${x.id}">${x.label}</button>`).join('');
+  const comMeta=pts.filter(p=>p.real!=null&&p.meta!=null&&!p.and), bat=comMeta.filter(p=>p.real>=p.meta).length;
+  const regraNota=fk==='comercial'&&(k.id==='mql'||k.id==='sql')&&(ANO*100+1<REGRA_MQL_DESDE||temA&&AA*100+1<REGRA_MQL_DESDE);
+  const andBat=pts.find(p=>p.and&&p.real!=null&&p.meta!=null&&p.real>=p.meta); // mês em andamento que já passou da meta
+  const fech=comMeta.length?(andBat?`${bat} de ${comMeta.length} meses fechados com meta bateram`:`meta batida em ${bat} de ${comMeta.length} meses fechados com meta`):'';
+  const resumo=andBat?`${k.label}: ${MESES[andBat.m-1].toLowerCase()} já bateu a meta${fech?'; '+fech:''}`:(fech?`${k.label}: ${fech}`:`${k.label} mês a mês`);
+  return `<article class="card"><div class="card-head"><div><h3>${resumo}</h3><p class="sub">${ANO}, barras com o resultado e traço azul-marinho com a meta${temA?`; pontos cinza com o mesmo mês de ${AA}`:''}</p></div><div class="seg no-present-hide">${btns}</div></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${k.label} por mês em ${ANO}"><defs><pattern id="hatch-${fk}" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#e9eff8"/><rect width="4" height="8" fill="#bdcfeb"/></pattern></defs>${g}</svg>
+  <div class="legend" style="margin-top:6px"><span><i class="sw real"></i>Resultado</span><span><i class="sw proj"></i>Ritmo do mês em andamento</span><span><i class="sw meta"></i>Meta</span>${temA?`<span><i class="sw" style="background:#fff;border:2px solid #888888;border-radius:50%"></i>${AA}</span>`:''}</div>${regraNota?`<p class="note muted" style="font-size:.75rem">${NOTA_REGRA}</p>`:''}</article>`;
+}
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v)));for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p;return 10*p}
+function fmtK(v){return v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':fmt(v)}
+
+/* ---------- Canais (site) ---------- */
+const GRUPOS=[['Meta Ads',['Paid Social'],'#191248'],['Google Ads',['Paid Search','Cross-network','Display'],'#245ebc'],['Busca orgânica',['Organic Search'],'#009eff'],['Direto',['Direct'],'#7cdcff'],['Outros',null,'#b7b7b7']];
+function canaisMes(m){
+  const rs=D.canais.filter(r=>r.ano===ANO&&r.mes===m);if(!rs.length)return null;
+  const conh=GRUPOS.flatMap(g=>g[1]||[]);
+  return GRUPOS.map(([n,ch,c])=>({n,c,s:rs.filter(r=>ch?ch.includes(r.canal):!conh.includes(r.canal)).reduce((a,r)=>a+r.sessoes,0)}));
+}
+function canais(){
+  const cur=canaisMes(MES);if(!cur)return `<article class="card"><p class="empty">Sem dados de canais para este mês.</p></article>`;
+  const ant=MES>1?canaisMes(MES-1):noAno(ANO-1,()=>canaisMes(12)), py=noAno(ANO-1,()=>canaisMes(MES)), tot=cur.reduce((a,g)=>a+g.s,0);
+  const and=emAndamento(MES), f=and?diasNoMes(MES)/DATA_DIA.dia:1;
+  const lider=[...cur].sort((a,b)=>b.s-a.s)[0];
+  const rows=cur.map((g,i)=>{let d='';if(ant&&ant[i].s){const r=g.s*f/ant[i].s-1;d=`<span class="${r>=0?'up':'down'}">${r>=0?'▲':'▼'} ${pct(Math.abs(r))}</span>`}
+    let dy='';if(py&&py[i].s){const r=g.s*f/py[i].s-1;dy=delta(r)}
+    return `<tr><td><span class="dot" style="background:${g.c}"></span>${g.n}</td><td class="r num">${fmt(g.s)}</td><td class="r num">${pct1(g.s/tot)}</td><td class="r num">${d||'—'}</td>${py?`<td class="r num">${dy||'—'}</td>`:''}</tr>`}).join('');
+  return `<article class="card"><div class="card-head"><div><h3>${lider.n} traz ${pct(lider.s/tot)} dos cliques do mês</h3><p class="sub">Sessões por canal em ${MESES[MES-1].toLowerCase()}</p></div></div>
+  <div class="stack" role="img" aria-label="Participação por canal">${cur.map(g=>`<div style="width:${g.s/tot*100}%;background:${g.c}" data-tip="<b>${g.n}</b><br>${fmt(g.s)} sessões (${pct1(g.s/tot)})"></div>`).join('')}</div>
+  <table><thead><tr><th>Canal</th><th class="r">Sessões</th><th class="r">Participação</th><th class="r">vs. ${ant?MES3[(MES+10)%12]:'mês ant.'}${and?'*':''}</th>${py?`<th class="r">vs. ${mesAno(MES,ANO-1)}${and?'*':''}</th>`:''}</tr></thead><tbody>${rows}</tbody></table>
+  ${and?`<p class="note muted" style="font-size:.75rem">* Comparação usando o ritmo do mês em andamento.</p>`:''}</article>`;
+}
+function canaisSerie(){
+  const W=560,H=300,L=66,R=8,T=16,B=32,iw=W-L-R,ih=H-T-B,bw=iw/12;
+  const ms=[];for(let m=1;m<=12;m++)ms.push(canaisMes(m));
+  const max=niceMax(Math.max(1,...ms.map(c=>c?c.reduce((a,g)=>a+g.s,0):0))*1.05),y=v=>T+ih-v/max*ih;
+  let g='';for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#efeeef"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#888888">${fmtK(v)}</text>`}
+  ms.forEach((c,i)=>{const x=L+i*bw+bw*.2,w=bw*.6;
+    if(c){let acc=0;c.forEach(s=>{if(!s.s)return;g+=`<rect x="${x}" y="${y(acc+s.s)}" width="${w}" height="${y(acc)-y(acc+s.s)}" fill="${s.c}" data-tip="<b>${MESES[i]} · ${s.n}</b><br>${fmt(s.s)} sessões"/>`;acc+=s.s})}
+    g+=`<text x="${x+w/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="${i+1===MES?'#191248':'#888888'}" font-weight="${i+1===MES?600:400}">${MES3[i]}</text>`});
+  return `<article class="card"><div class="card-head"><div><h3>De onde vêm os cliques, mês a mês</h3><p class="sub">Sessões por canal em ${ANO}</p></div></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sessões por canal por mês">${g}</svg>
+  <div class="legend" style="margin-top:6px">${GRUPOS.map(([n,,c])=>`<span><i class="sw" style="background:${c}"></i>${n}</span>`).join('')}</div></article>`;
+}
+
+/* ---------- Frentes ---------- */
+function renderFrente(fk){
+  const[h,dek]=manchete(fk);
+  let html=`<h2 class="headline">${esc(h)}</h2><p class="dek">${esc(dek)}</p>
+  <div class="grid ${DEF[fk].kpis.length===3?'g3':'g2'}">${DEF[fk].kpis.map(k=>kpiCard(fk,k)).join('')}</div>
+  <div class="section-title"><h2>Tendência do ano</h2><p>Passe o mouse nas barras para ver os números</p></div>${serieChart(fk)}`;
+  if(fk==='site') html+=`<div class="section-title"><h2>Cliques por canal</h2><p>Agrupado a partir dos canais do GA4</p></div><div class="grid g2">${canais()}${canaisSerie()}</div>`;
+  else html+=`<div class="section-title"><h2>Funil</h2><p>Conversão entre as etapas no mês</p></div>${funil(fk)}`;
+  document.getElementById('s-'+fk).innerHTML=html;
+}
+
+/* ---------- Ingressos (Porter Summit, 2025 x 2026 x 2027) ---------- */
+/* 2025 e 2026 são edições encerradas: a curva fica fixa aqui, em pares [dias antes do evento, ingressos acumulados],
+   calculada da lista final de aprovados da Sympla. Em 2026 a lista de 04/12 tem 3.128; vale o total oficial do consolidado, 3.127.
+   A curva segue a data do pedido na lista, sem somar nada. Em 2025, os 200 ingressos vendidos no dia já estão dentro do total de 2.833 (Thais, 29/12/2026).
+   Regra de canal: tudo o que foi vendido de 12 a 14/11/2026 é "Venda no evento", na bilheteria ou no site (o link só foi divulgado aos participantes).
+   2027 vem do data.json (aba Ingressos da planilha): grupo "dia" = ingressos por data da venda; "canal" e "tipo" = foto mais recente. */
+const EDICOES={
+  2027:{evento:'2027-11-13',cor:'#245ebc'},
+  2026:{evento:'2026-11-14',cor:'#009eff',final:3127,plataforma:923,fora:883,gratis:1321,gratisDesde:267},
+  2025:{evento:'2025-11-08',cor:'#888888',final:2833,nota:'200 foram vendidos no dia do evento anterior, já dentro do total.',plataforma:1553,fora:377,gratis:903,gratisDesde:220},
+};
+/* plataforma = pagos com valor na ticketeria; fora = pagos cobrados direto pela Porter, que sobem zerados na ticketeria (embaixadores, franqueados,
+   flags, vendas do evento anterior, caravanas, administradoras, Almah); gratis = cortesias. Pagos e gratuitos somam o consolidado oficial.
+   gratisDesde = dias antes do evento em que saiu o primeiro gratuito. */
+const CURVA_FIXA={"2025":[[364,306],[362,309],[361,310],[352,311],[351,312],[348,313],[287,314],[285,315],[284,318],[267,319],[246,322],[243,325],[242,326],[240,328],[239,330],[237,332],[236,340],[235,347],[234,349],[233,355],[232,358],[229,365],[228,370],[227,374],[226,377],[225,401],[224,403],[223,407],[222,410],[221,413],[220,429],[219,464],[207,468],[206,469],[205,470],[197,494],[191,495],[185,502],[184,509],[183,530],[182,532],[179,537],[178,543],[177,544],[176,556],[174,557],[173,560],[172,566],[165,567],[163,569],[162,573],[160,576],[159,582],[158,599],[157,600],[156,603],[155,607],[152,613],[151,621],[150,624],[147,626],[144,627],[140,631],[138,635],[137,659],[136,690],[135,707],[134,744],[133,747],[131,763],[130,768],[129,774],[128,796],[127,811],[124,815],[123,823],[122,825],[114,830],[113,879],[111,880],[110,909],[109,914],[108,917],[107,938],[104,940],[103,942],[102,1004],[100,1007],[99,1012],[98,1013],[97,1015],[96,1031],[95,1034],[93,1042],[92,1050],[91,1052],[89,1056],[88,1083],[87,1095],[86,1125],[85,1134],[81,1136],[80,1137],[75,1140],[74,1143],[73,1144],[72,1152],[71,1154],[68,1155],[67,1156],[66,1157],[65,1162],[64,1168],[63,1169],[61,1170],[60,1171],[59,1182],[58,1188],[57,1200],[56,1205],[55,1206],[54,1215],[53,1248],[52,1278],[51,1284],[50,1293],[49,1295],[48,1298],[47,1306],[46,1313],[45,1323],[44,1365],[43,1372],[41,1375],[40,1400],[39,1457],[38,1460],[37,1461],[36,1482],[35,1483],[33,1486],[32,1497],[31,1514],[30,1515],[29,1517],[27,1524],[26,1528],[25,1531],[24,1545],[23,1553],[22,1560],[21,1562],[20,1568],[19,1575],[18,1593],[17,1607],[16,1645],[15,1784],[14,1786],[13,1790],[12,1837],[11,2002],[10,2091],[9,2184],[8,2256],[7,2270],[6,2277],[5,2342],[4,2594],[3,2680],[2,2750],[1,2818],[0,2833]],"2026":[[371,3],[369,4],[367,5],[366,6],[362,7],[358,10],[357,12],[355,72],[354,154],[353,169],[352,312],[350,314],[348,315],[344,316],[342,317],[340,323],[339,325],[338,328],[337,329],[332,334],[292,336],[288,337],[287,343],[281,345],[280,346],[279,353],[278,354],[270,356],[267,386],[264,387],[244,388],[236,389],[234,391],[231,392],[228,404],[222,408],[206,415],[205,417],[201,421],[198,439],[192,440],[191,441],[190,444],[186,447],[184,450],[183,453],[181,454],[179,455],[175,458],[172,459],[170,460],[167,464],[162,475],[159,483],[158,599],[157,607],[156,622],[155,623],[154,625],[153,629],[151,668],[150,669],[149,672],[145,675],[144,676],[143,697],[141,707],[137,713],[136,729],[131,733],[130,736],[127,776],[126,777],[123,785],[121,791],[120,793],[117,794],[116,796],[115,798],[114,801],[113,805],[110,807],[108,835],[107,842],[106,847],[105,848],[103,849],[101,850],[96,859],[95,861],[92,863],[91,864],[89,876],[87,880],[86,883],[85,893],[82,946],[81,950],[80,953],[77,954],[76,955],[75,980],[74,985],[73,994],[72,1000],[71,1001],[69,1004],[68,1010],[67,1013],[66,1015],[65,1017],[64,1020],[63,1021],[61,1022],[60,1024],[59,1025],[58,1028],[57,1029],[56,1031],[54,1047],[53,1071],[52,1086],[51,1100],[50,1132],[49,1135],[48,1141],[47,1155],[46,1162],[45,1183],[44,1189],[43,1199],[42,1200],[40,1211],[39,1215],[38,1249],[37,1280],[36,1310],[35,1311],[33,1314],[32,1328],[31,1380],[30,1440],[29,1465],[28,1468],[26,1533],[25,1593],[24,1626],[23,1643],[22,1674],[21,1678],[20,1679],[19,1705],[18,1717],[17,1803],[16,1985],[15,2070],[14,2075],[13,2076],[12,2080],[11,2130],[10,2249],[9,2303],[8,2344],[7,2354],[6,2360],[5,2786],[4,2886],[3,2959],[2,3024],[1,3086],[0,3127]]};
+/* Receita de 2026 (edição encerrada): total de R$ 809.470,69 conferido em 11/12/2026 contra a Sympla e as planilhas de controle.
+   Venda no evento = PS25, vendido na maquininha no Summit de 2025. Entra inteira no mesmo ponto, porque a venda foi no dia. curva = [dias antes do evento, receita acumulada], até a data em que
+   começaram a ser emitidos os ingressos faturados por fora (boletosDesde); depois disso não há data do valor dos boletos.
+   Não há receita de 2025: não existem planilhas de controle do que foi faturado por fora naquela edição. */
+const RECEITA_2026={evento:125594,plataforma:484761.06,boletos:{'Embaixadores':104191.90,'Franqueados e flags':44008.68,'Caravanas':36074,'Administradoras':14841.05},
+  boletosDesde:267,curva:{plataforma:[[371,822],[369,2000],[367,2329],[366,2658],[362,3836],[358,5145],[357,7501],[355,7797],[354,8093],[353,8389],[350,8981],[348,9277],[344,10455],[342,10751],[340,12527],[339,14001],[338,14889],[337,15185],[332,17076],[292,19668],[288,20964],[287,27784],[281,28612],[280,30183],[279,33080],[278,34651],[270,35478]]}};
+const COR_CANAL=['#191248','#245ebc','#009eff','#7cdcff','#b7b7b7'];
+const dDias=(ate,de)=>Math.round((new Date(ate+'T12:00')-new Date(de+'T12:00'))/864e5);
+function acumEm(passos,d){let v=0;for(const[k,a] of passos){if(k<d)break;v=a}return v}
+function dataEm(ano,d){const x=new Date(EDICOES[ano].evento+'T12:00');x.setDate(x.getDate()-d);return `${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}/${x.getFullYear()}`}
+/* Card do Resumo: acumulado do Porter Summit 2027, não muda com o seletor de mês nem entra na contagem de metas do mês */
+function cardIngressos(){
+  const rs=D.ingressos||[], fotos=rs.filter(r=>r.grupo==='canal');if(!fotos.length)return'';
+  const dt=fotos.map(r=>r.data).sort().pop(), som=n=>rs.filter(r=>r.data===dt&&r.grupo===n).reduce((a,r)=>a+(r.valor||0),0);
+  const tot=som('canal'), meta=som('meta')||null, rec=som('receita'), d=Math.max(0,dDias(EDICOES[2027].evento,dt));
+  const p26=acumEm(CURVA_FIXA[2026],d), p25=acumEm(CURVA_FIXA[2025],d), R6=RECEITA_2026;
+  const r26=d>R6.boletosDesde?R6.evento+acumEm(R6.curva.plataforma,d):null, t26=R6.evento+R6.plataforma+Object.values(R6.boletos).reduce((a,v)=>a+v,0);
+  const pil=(v,b,ano=2026)=>{const x=v/b-1,ok=x>=0;return `<span class="pill s-${ok?'good':'bad'}"><i aria-hidden="true">${ok?'▲':'▼'}</i>${pct(Math.abs(x))} ${ok?'acima':'abaixo'} de ${ano}</span>`};
+  const lin=(l,val,bar,st)=>`<div class="row"><span class="lbl">${l}</span><span class="val">${val}</span>${bar}<span class="st">${st}</span></div>`;
+  return `<article class="card front-card"><h3>Ingressos<a href="#ingressos" data-go="ingressos">Ver detalhes →</a></h3>
+  ${lin('Vendidos',`<b class="num">${fmt(tot)}</b>${meta?` <span class="num" style="color:var(--muted)">/ ${fmt(meta)}</span>`:''}`,bullet({real:tot,meta,proj:null,and:false},'mini'),p26?pil(tot,p26)+' '+pil(tot,p25,2025):'')}
+  ${rec?lin('Receita',`<b class="num">R$\u00a0${fmt(rec)}</b>`,bullet({real:rec,meta:t26,proj:null,and:false},'mini'),r26?pil(rec,r26):`<span class="pill s-none">${pct(rec/t26)} do total de 2026</span>`):''}
+  ${meta&&d?lin('Ritmo necessário',`<b class="num">${fmt(Math.ceil(Math.max(0,meta-tot)/d*30))}</b> <span style="color:var(--muted)">por mês</span>`,'',''):''}
+  <p class="note muted" style="font-size:.75rem">Porter Summit 2027, acumulado até ${fmtDt(dt)}, a ${fmt(d)} dias do evento. Comparação no mesmo ponto da contagem. Na receita, a marca é o total final de 2026.</p></article>`;
+}
+function renderIngressos(){
+  const el=document.getElementById('s-ingressos'), rs=D.ingressos||[];
+  const fotos=rs.filter(r=>r.grupo==='canal');
+  if(!fotos.length){el.innerHTML=`<h2 class="headline">Ingressos do Porter Summit 2027</h2><p class="empty">Os números de ingressos ainda não entraram na base.</p>`;return}
+  const dt=fotos.map(r=>r.data).sort().pop(), g=n=>rs.filter(r=>r.data===dt&&r.grupo===n);
+  const canais=g('canal'), tipos=g('tipo'), tot=canais.reduce((a,r)=>a+(r.valor||0),0);
+  const meta=(g('meta')[0]||{}).valor||null, falta=meta?Math.max(0,meta-tot):null;
+  const hojeD=Math.max(0,dDias(EDICOES[2027].evento,dt)), dias=Math.max(1,hojeD);
+
+  // Curva de 2027, do primeiro dia de venda até a foto mais recente
+  let ac=0;const c27=rs.filter(r=>r.grupo==='dia'&&r.data<=dt).sort((a,b)=>a.data<b.data?-1:1).map(r=>[dDias(EDICOES[2027].evento,r.data),ac+=r.valor||0]);
+  c27.push([hojeD,tot]);
+  const passos={2025:CURVA_FIXA[2025],2026:CURVA_FIXA[2026],2027:c27};
+  const ultD={2025:0,2026:0,2027:hojeD};
+  // Total no ponto D; null = ainda não aconteceu (2027)
+  const em=(ano,d)=>d===0&&EDICOES[ano].final?EDICOES[ano].final:d<ultD[ano]?null:acumEm(passos[ano],d);
+  const p26=em(2026,hojeD),p25=em(2025,hojeD);
+  const dif=(b)=>b?tot/b-1:null, cmp=b=>{const r=dif(b);return r==null?'':`${fmt(Math.abs(tot-b))} ${r>=0?'a mais':'a menos'} (${r>=0?'+':'−'}${pct(Math.abs(r))})`};
+
+  // Composição de 2027: pagos na plataforma, faturados por fora e gratuitos
+  const cx=n=>{const q=rs.find(q=>q.data===dt&&q.grupo==='composicao'&&q.item===n);return q?q.valor||0:0};
+  const comp27={plataforma:cx('Pagos na plataforma'),fora:cx('Faturados por fora'),gratis:cx('Gratuitos')};
+  const temComp=comp27.plataforma+comp27.fora+comp27.gratis===tot;
+
+  /* Cartões das três edições */
+  const cardAnt=ano=>{const b=em(ano,hojeD),f=EDICOES[ano].final,r=dif(b);
+    return `<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[ano].cor}"></span>${ano}</h3><p class="sub">No mesmo ponto, em ${dataEm(ano,hojeD)}</p></div></div>
+    <div class="big num">${fmt(b)}</div><div class="of">e fechou com <b class="num">${fmt(f)}</b></div>${bullet({real:b,meta:f,proj:null,and:false})}
+    <div class="legend"><span><i class="sw real"></i>Vendidos até ali</span><span><i class="sw meta"></i>Total final</span></div>
+    ${r==null?'':`<p class="note">2027 tem <b class="num">${cmp(b)}</b>.</p>`}${EDICOES[ano].nota?`<p class="note muted">${EDICOES[ano].nota}</p>`:''}</article>`};
+  const card27=`<article class="card kpi"><div class="card-head"><div><h3><span class="dot" style="background:${EDICOES[2027].cor}"></span>2027</h3><p class="sub">Vendidos até ${fmtDt(dt)}</p></div></div>
+    <div class="big num">${fmt(tot)}</div><div class="of">${meta?`de <b class="num">${fmt(meta)}</b> participantes na meta`:'sem meta definida'}</div>${bullet({real:tot,meta,proj:null,and:false})}
+    <div class="legend"><span><i class="sw real"></i>Vendidos</span>${meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
+    ${meta?`<p class="note"><b>${pct(tot/meta)}</b> da meta. Faltam <b class="num">${fmt(falta)}</b> ingressos.</p>`:''}${temComp?`<p class="note"><b class="num">${fmt(comp27.plataforma+comp27.fora)}</b> pagos e <b class="num">${fmt(comp27.gratis)}</b> gratuitos.</p>`:''}</article>`;
+
+  /* Curva acumulada por dias até o evento */
+  const W=1000,H=360,L=56,R=86,T=20,B=40,iw=W-L-R,ih=H-T-B,DM=371;
+  const max=niceMax(Math.max(meta||0,3127,tot)*1.02), x=d=>L+(DM-d)/DM*iw, y=v=>T+ih-v/max*ih;
+  let s='';
+  for(let i=0;i<=4;i++){const v=max*i/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#efeeef"/><text x="${L-10}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#888888">${fmtK(v)}</text>`}
+  [[365,'1 ano antes'],[270,'9 meses'],[180,'6 meses'],[90,'3 meses'],[30,'1 mês'],[0,'Evento']].forEach(([d,t])=>{s+=`<text x="${x(d)}" y="${H-12}" text-anchor="${d===365?'start':'middle'}" font-size="12" fill="#888888">${t}</text>`});
+  if(meta)s+=`<line x1="${L}" x2="${W-R}" y1="${y(meta)}" y2="${y(meta)}" stroke="#191248" stroke-width="1.5" stroke-dasharray="2 5"/><text x="${L+6}" y="${y(meta)-7}" font-size="12" font-weight="600" fill="#191248">Meta 2027: ${fmt(meta)}</text>`;
+  s+=`<line x1="${x(hojeD)}" x2="${x(hojeD)}" y1="${T}" y2="${T+ih}" stroke="#b7b7b7" stroke-dasharray="3 4"/>`;
+  const linha=(ano,w)=>{const ps=passos[ano];let d='',ant=null;
+    for(const[k,a] of ps){d+=ant==null?`M${x(k).toFixed(1)} ${y(a).toFixed(1)}`:`L${x(k).toFixed(1)} ${y(ant).toFixed(1)}L${x(k).toFixed(1)} ${y(a).toFixed(1)}`;ant=a}
+    if(ps[ps.length-1][0]>ultD[ano])d+=`L${x(ultD[ano]).toFixed(1)} ${y(ant).toFixed(1)}`;
+    return `<path d="${d}" fill="none" stroke="${EDICOES[ano].cor}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`};
+  s+=linha(2025,2)+linha(2026,2);
+  s+=linha(2027,3.5)+`<circle cx="${x(hojeD)}" cy="${y(tot)}" r="6" fill="${EDICOES[2027].cor}" stroke="#fff" stroke-width="2"/><text x="${x(hojeD)+10}" y="${y(tot)-12}" font-size="14" font-weight="700" fill="#191248">2027: ${fmt(tot)}</text>`;
+  [2026,2025].forEach(a=>{s+=`<circle cx="${x(0)}" cy="${y(EDICOES[a].final)}" r="4" fill="${EDICOES[a].cor}" stroke="#fff" stroke-width="2"/><text x="${x(0)+10}" y="${y(EDICOES[a].final)+(a===2026?0:10)}" font-size="13" font-weight="600" fill="#101010">${a}: ${fmt(EDICOES[a].final)}</text>`});
+  for(let d=DM;d>=0;d-=7){const dd=Math.max(0,d-3),l=a=>{const v=em(a,dd);return `<br>${a}: ${v==null?'—':fmt(v)}`};
+    s+=`<rect class="hitd" x="${x(d)}" y="${T}" width="${Math.min(iw/DM*7,W-R+6-x(d))}" height="${ih}" fill="transparent" data-tip="<b>${dd===0?'No evento':dd+' dias antes'}</b>${l(2027)}${l(2026)}${l(2025)}"/>`}
+  const grafico=`<article class="card"><div class="card-head"><div><h3>${p26?`2027 está ${dif(p26)>=0?'à frente':'atrás'} de 2026 e ${dif(p25)>=0===dif(p26)>=0?'':dif(p25)>=0?'à frente ':'atrás '}de 2025 no mesmo ponto`:'Venda acumulada'}</h3><p class="sub">Total de ingressos por dias até o evento. A linha vertical marca a última atualização, a ${fmt(hojeD)} dias</p></div></div>
+  <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingressos acumulados por dias até o evento, edições de 2025, 2026 e 2027">${s}</svg>
+  <div class="legend" style="margin-top:6px">${[2027,2026,2025].map(a=>`<span><i class="sw" style="background:${EDICOES[a].cor}"></i>${a}</span>`).join('')}</div></article>`;
+
+  /* Receita de 2027: itens "Categoria: Canal" do grupo receita; a quantidade vem do canal de mesmo nome */
+  const brl=v=>v==null?'—':'R$\u00a0'+fmt(v);
+  const CATS=[['Blueticket','Vendas na Blueticket','#245ebc'],['Boletos','Boletos','#009eff']];
+  const recs=g('receita').map(q=>{const p=q.item.indexOf(': ');const canal=q.item.slice(p+2);return{cat:q.item.slice(0,p),canal,valor:q.valor||0,qtd:(canais.find(c=>c.item===canal)||{}).valor||0}});
+  const recCat=CATS.map(([k,nome,cor])=>{const l=recs.filter(q=>q.cat===k);return{k,nome,cor,l,valor:l.reduce((a,q)=>a+q.valor,0),qtd:l.reduce((a,q)=>a+q.qtd,0)}}), recTot=recCat.reduce((a,c)=>a+c.valor,0);
+  const linR=(n,q,v,forte)=>`<tr${forte?' style="font-weight:600;background:var(--porter-10)"':''}><td${forte?'':' style="padding-left:26px"'}>${n}</td><td class="r num">${fmt(q)}</td><td class="r num">${brl(v)}</td><td class="r num">${pct1(v/recTot)}</td><td class="r num">${q?brl(v/q):'—'}</td></tr>`;
+  const receita=!recTot?'':`<div class="section-title"><h2>Receita</h2><p>Valor vendido, por categoria</p></div>
+  <article class="card kpi"><div class="card-head"><div><h3>Receita de 2027</h3><p class="sub">Vendas na Blueticket e boletos, até ${fmtDt(dt)}</p></div></div>
+  <div class="big num">${brl(recTot)}</div><div class="of">em <b class="num">${fmt(recCat.reduce((a,c)=>a+c.qtd,0))}</b> ingressos, média de <b class="num">${brl(recTot/recCat.reduce((a,c)=>a+c.qtd,0))}</b> por ingresso</div>
+  <div class="stack" style="margin:16px 0 8px" role="img" aria-label="${recCat.map(c=>c.nome+' '+brl(c.valor)).join(', ')}">${recCat.map(c=>c.valor?`<div style="width:${c.valor/recTot*100}%;background:${c.cor}" data-tip="<b>${c.nome}</b><br>${brl(c.valor)} (${pct1(c.valor/recTot)})"></div>`:'').join('')}</div>
+  <div class="legend" style="margin-bottom:12px">${recCat.map(c=>`<span><i class="sw" style="background:${c.cor}"></i>${c.nome}: ${brl(c.valor)}</span>`).join('')}</div>
+  <div style="overflow-x:auto"><table style="min-width:560px"><thead><tr><th>Categoria</th><th class="r">Ingressos</th><th class="r">Receita</th><th class="r">Participação</th><th class="r">Média por ingresso</th></tr></thead><tbody>
+  ${recCat.map(c=>linR(`<span class="dot" style="background:${c.cor}"></span>${c.nome}`,c.qtd,c.valor,true)+c.l.map(q=>linR(esc(q.canal),q.qtd,q.valor)).join('')).join('')}</tbody></table></div>
+  <p class="note muted">Na Blueticket, o valor é bruto, sem descontar a taxa da plataforma. Boletos são os ingressos cobrados direto pela Porter, inclusive por Pix ou link de cartão, e contam o valor vendido, com parcelas ainda a receber.</p></article>`;
+
+  /* Receita: 2026 x 2027 nas mesmas categorias */
+  const R6=RECEITA_2026, b6=Object.values(R6.boletos).reduce((a,v)=>a+v,0), t6=R6.evento+R6.plataforma+b6;
+  const val=n=>recs.filter(n).reduce((a,q)=>a+q.valor,0), noEv=q=>q.canal.startsWith('Venda no evento');
+  const r7={evento:val(noEv),plataforma:val(q=>q.cat==='Blueticket'&&!noEv(q)),boletos:val(q=>q.cat==='Boletos')};
+  const sub7={'Embaixadores':val(q=>q.canal==='Embaixadores'),'Franqueados e flags':val(q=>q.canal==='Franqueados'||q.canal==='Flags'),'Caravanas':val(q=>q.canal==='Caravanas'),'Administradoras':val(q=>q.canal==='Administradoras')};
+  const pt=hojeD>R6.boletosDesde?{evento:R6.evento,plataforma:acumEm(R6.curva.plataforma,hojeD),boletos:0}:null, tp=pt?pt.evento+pt.plataforma:null;
+  const lc=(n,p,f,v,cls)=>`<tr${cls==='t'?' style="font-weight:700;background:var(--porter-10)"':cls==='s'?' style="color:var(--muted)"':''}><td${cls==='s'?' style="padding-left:26px"':''}>${n}</td>${pt?`<td class="r num">${p==null?'':brl(p)}</td>`:''}<td class="r num">${brl(f)}</td><td class="r num">${brl(v)}</td></tr>`;
+  const receita26=!recTot?'':`<article class="card" style="margin-top:16px"><div class="card-head"><div><h3>${pt?`2027 está ${brl(Math.abs(recTot-tp))} ${recTot>=tp?'à frente':'atrás'} de 2026 no mesmo ponto (${recTot>=tp?'+':'−'}${pct(Math.abs(recTot/tp-1))})`:`2027 soma ${pct(recTot/t6)} da receita final de 2026`}</h3><p class="sub">Receita por categoria, 2026 e 2027. O total de hoje equivale a ${pct(recTot/t6)} do que 2026 faturou até o fim</p></div></div>
+  <div style="overflow-x:auto"><table style="min-width:560px"><thead><tr><th>Categoria</th>${pt?`<th class="r">2026 no mesmo ponto</th>`:''}<th class="r">2026 total final</th><th class="r">2027 até agora</th></tr></thead><tbody>
+  ${lc('<b>Venda no evento</b>',pt&&pt.evento,R6.evento,r7.evento)}${lc('<b>Site da ticketeria</b>',pt&&pt.plataforma,R6.plataforma,r7.plataforma)}${lc('<b>Boletos</b>',pt&&pt.boletos,b6,r7.boletos)}
+  ${Object.keys(R6.boletos).map(k=>lc(k,null,R6.boletos[k],sub7[k]||0,'s')).join('')}${lc('Receita total',tp,t6,recTot,'t')}</tbody></table></div>
+  <p class="note muted">Venda no evento é a que acontece durante o Summit anterior: em 2026 foi cobrada na maquininha da Porter, e em 2027 passou pela Blueticket. Site é a Sympla em 2026 e a Blueticket em 2027, em valor bruto. A receita de 2026 não inclui 54 ingressos de boleto da Almah nem parte das caravanas, que não têm valor registrado.</p></article>`;
+
+  /* Pagos, faturados por fora e gratuitos */
+  const PARTES=[['plataforma','Pagos na plataforma','#245ebc'],['fora','Faturados por fora','#009eff'],['gratis','Gratuitos','#b7b7b7']];
+  const linC=(ano,sub,c)=>{const t=c.plataforma+c.fora+c.gratis,pg=c.plataforma+c.fora;
+    return `<tr><td><b>${ano}</b><br><span style="color:var(--muted);font-size:.75rem">${sub}</span></td><td style="width:34%"><div class="stack" style="margin:0" role="img" aria-label="${ano}: ${PARTES.map(([k,n])=>n+' '+fmt(c[k])).join(', ')}">${PARTES.map(([k,n,cor])=>c[k]?`<div style="width:${c[k]/t*100}%;background:${cor}" data-tip="<b>${ano} · ${n}</b><br>${fmt(c[k])} ingressos (${pct1(c[k]/t)})"></div>`:'').join('')}</div></td>${PARTES.map(([k])=>`<td class="r num">${fmt(c[k])}</td>`).join('')}<td class="r num"><b>${fmt(pg)}</b></td><td class="r num"><b>${pct1(pg/t)}</b></td></tr>`};
+  const antes=[2026,2025].filter(a=>hojeD>EDICOES[a].gratisDesde);
+  const composicao=!temComp?'':`<div class="section-title"><h2>Pagos e gratuitos</h2><p>Quem é cobrado direto pela Porter conta como pago</p></div>
+  <article class="card"><div style="overflow-x:auto"><table style="min-width:680px"><thead><tr><th>Edição</th><th>Composição</th><th class="r">Pagos na plataforma</th><th class="r">Faturados por fora</th><th class="r">Gratuitos</th><th class="r">Total de pagos</th><th class="r">% pagos</th></tr></thead><tbody>
+  ${linC(2027,'até '+fmtDt(dt),comp27)}${linC(2026,'total final',EDICOES[2026])}${linC(2025,'total final',EDICOES[2025])}</tbody></table></div>
+  <div class="legend" style="margin-top:12px">${PARTES.map(([,n,cor])=>`<span><i class="sw" style="background:${cor}"></i>${n}</span>`).join('')}</div>
+  ${antes.length===2?`<p class="note">A ${fmt(hojeD)} dias do evento, 2026 e 2025 também só tinham ingressos pagos. Os gratuitos começaram a sair a ${EDICOES[2026].gratisDesde} dias do evento em 2026 e a ${EDICOES[2025].gratisDesde} dias em 2025.</p>`:''}
+  <p class="note muted">Faturados por fora aparecem com valor zero na ticketeria, mas foram vendidos e cobrados pela Porter: embaixadores, franqueados, flags, caravanas, administradoras e vendas feitas no evento anterior. Em 2025 não há planilha de controle desses ingressos: o total de pagos é o do consolidado oficial.</p></article>`;
+
+  /* Marcos lado a lado */
+  const marcos=[[270,'9 meses antes'],[180,'6 meses antes'],[120,'4 meses antes'],[90,'3 meses antes'],[60,'2 meses antes'],[30,'1 mês antes'],[0,'Total final']].filter(m=>m[0]<hojeD);
+  const lin=(d,t,h)=>`<tr${h?' style="font-weight:600;background:var(--porter-10)"':''}><td>${t}</td>${[2025,2026,2027].map(a=>`<td class="r num">${fmt(em(a,d))}</td>`).join('')}</tr>`;
+  const tabela=`<article class="card"><div class="card-head"><div><h3>As três edições, marco a marco</h3><p class="sub">Ingressos acumulados em cada ponto da contagem regressiva</p></div></div>
+  <table><thead><tr><th>Ponto</th><th class="r">2025</th><th class="r">2026</th><th class="r">2027</th></tr></thead><tbody>${lin(hojeD,`${fmtDt(dt)}, a ${fmt(hojeD)} dias`,true)}${marcos.map(([d,t])=>lin(d,t)).join('')}</tbody></table></article>`;
+
+  /* Ritmo */
+  const rit=falta==null?null:Math.ceil(falta/dias*30), r26=p26?(3127-p26)/dias*30:null, r25=p25?(2833-p25)/dias*30:null;
+  const dias27=rs.filter(r=>r.grupo==='dia'&&r.valor>0&&r.data<=dt).map(r=>r.data).sort(), ult=dias27[dias27.length-1], par=ult?dDias(dt,ult):null;
+  const ritmo=`<article class="card kpi"><div class="card-head"><div><h3>Ritmo necessário</h3><p class="sub">Média para chegar à meta até o evento</p></div></div>
+    <div class="big num">${fmt(rit)}</div><div class="of">ingressos por mês</div>
+    <div class="split"><div><small>2026 fez</small><b class="num">${fmt(r26)}</b> <em>por mês</em></div><div><small>2025 fez</small><b class="num">${fmt(r25)}</b> <em>por mês</em></div></div>
+    <p class="note muted">Média de cada edição deste mesmo ponto até o evento.</p>
+    ${ult?`<p class="note">Último ingresso registrado em <b>${fmtDt(ult)}</b>${par>1?`, há <b class="num">${fmt(par)}</b> dias`:''}.</p>`:''}</article>`;
+
+  /* De onde vêm */
+  const li=(r,i,t)=>`<tr><td><span class="dot" style="background:${COR_CANAL[i%5]}"></span>${esc(r.item)}</td><td class="r num">${fmt(r.valor)}</td><td class="r num">${t?pct1(r.valor/t):'—'}</td></tr>`;
+  const barra=(l,t,a)=>t?`<div class="stack" role="img" aria-label="${a}">${l.map((r,i)=>r.valor?`<div style="width:${r.valor/t*100}%;background:${COR_CANAL[i%5]}" data-tip="<b>${esc(r.item)}</b><br>${fmt(r.valor)} ingressos (${pct1(r.valor/t)})"></div>`:'').join('')}</div>`:'';
+  const tab=(c,l,t)=>`<table><thead><tr><th>${c}</th><th class="r">Ingressos</th><th class="r">Participação</th></tr></thead><tbody>${l.map((r,i)=>li(r,i,t)).join('')}</tbody></table>`;
+  const tt=tipos.reduce((a,r)=>a+(r.valor||0),0);
+  const r=dif(p26);
+  el.innerHTML=`<h2 class="headline">Porter Summit 2027: ${fmt(tot)} ingressos vendidos${r==null?'':`, ${pct(Math.abs(r))} ${r>=0?'acima':'abaixo'} de 2026 e ${pct(Math.abs(dif(p25)))} ${dif(p25)>=0?'acima':'abaixo'} de 2025 no mesmo ponto`}</h2>
+  <p class="dek">Faltam ${fmt(hojeD)} dias para o evento, em ${fmtDt(EDICOES[2027].evento)}. Números de ${fmtDt(dt)}.</p>
+  <div class="grid g3">${card27}${cardAnt(2026)}${cardAnt(2025)}</div>
+  <div class="section-title"><h2>2025, 2026 e 2027 lado a lado</h2><p>Comparação pela contagem regressiva até cada evento</p></div>${grafico}
+  <div class="grid g2" style="margin-top:16px">${tabela}${ritmo}</div>
+  ${receita}${receita26}
+  ${composicao}
+  <div class="section-title"><h2>De onde vêm os ingressos de 2027</h2><p>Quantidade de ingressos</p></div>
+  <div class="grid g2"><article class="card"><div class="card-head"><div><h3>Por canal de venda</h3><p class="sub">Todos os ingressos vendidos</p></div></div>${barra(canais,tot,'Ingressos por canal')}${tab('Canal',canais,tot)}<p class="note muted">Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket, que nesses dias foi divulgado só para os participantes.</p></article>
+  ${tt?`<article class="card"><div class="card-head"><div><h3>Por tipo de ingresso</h3><p class="sub">${tt===tot?'Todos os ingressos vendidos':`Tipo conhecido de ${fmt(tt)} ingressos`}</p></div></div>${barra(tipos,tt,'Ingressos por tipo')}${tab('Tipo',tipos,tt)}</article>`:''}</div>`;
+}
+
+/* ---------- Estado e eventos ---------- */
+function render(){
+  document.getElementById('mlabel').textContent=`${MESES[MES-1]} ${ANO}`;
+  const ps=periodos(),cur=ANO*100+MES;
+  document.getElementById('prev').disabled=cur<=ps[0];
+  document.getElementById('next').disabled=cur>=ps[ps.length-1];
+  
+  renderResumo();['site','comercial','expansao'].forEach(renderFrente);renderIngressos();
+  document.querySelectorAll('section[data-tab]').forEach(s=>s.hidden=s.dataset.tab!==TAB);
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===TAB));
+  const u=D.gerado_em||'';
+  document.getElementById('fresh').innerHTML=u?`Atualizado em <b>${fmtDt(u)}</b>`:'';
+  document.getElementById('foot').textContent=`Marketing de Performance Porter · Time de Performance · Atualização automática diária · Última geração: ${fmtDt(u)}`;
+}
+function fmtDt(s){if(!s)return'—';const[d,t]=s.split(' ');const[a,m,dd]=d.split('-');return `${dd}/${m}/${a}${t?' às '+t:''}`}
+function periodos(){const s=new Set(D.base.filter(r=>r.real!=null).map(r=>r.ano*100+r.mes));return [...s].sort((a,b)=>a-b)}
+function irPara(i){const ps=periodos();if(i<0||i>=ps.length)return;ANO=Math.floor(ps[i]/100);MES=ps[i]%100;render()}
+function setTab(t){TAB=t;history.replaceState(null,'','#'+t);render();window.scrollTo({top:0})}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('.tab');if(t)return setTab(t.dataset.tab);
+  const go=e.target.closest('[data-go]');if(go){e.preventDefault();return setTab(go.dataset.go)}
+  const s=e.target.closest('[data-serie]');if(s){const[fk,id]=s.dataset.serie.split(':');SERIE[fk]=id;renderFrente(fk);return}
+});
+document.getElementById('prev').onclick=()=>irPara(periodos().indexOf(ANO*100+MES)-1);
+document.getElementById('next').onclick=()=>irPara(periodos().indexOf(ANO*100+MES)+1);
+function togglePresent(on){
+  const p=on??!document.body.classList.contains('present');
+  document.body.classList.toggle('present',p);
+  document.getElementById('present').innerHTML=p?'✕ Sair':'▶ Apresentar';
+  if(p&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!p&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+document.getElementById('present').onclick=()=>togglePresent();
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)togglePresent(false)});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const i=TABS.indexOf(TAB);
+  if(e.key==='ArrowRight'&&i<TABS.length-1)setTab(TABS[i+1]);
+  else if(e.key==='ArrowLeft'&&i>0)setTab(TABS[i-1]);
+  else if(e.key==='p'||e.key==='P')togglePresent();
+  else if(e.key==='Escape'&&document.body.classList.contains('present'))togglePresent(false);
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==TAB){TAB=h;render()}});
+const tip=document.getElementById('tip');
+document.addEventListener('mousemove',e=>{const el=e.target.closest('[data-tip]');if(!el){tip.style.opacity=0;return}
+  tip.innerHTML=el.dataset.tip;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'});
+
+function init(data){
+  D=data;
+  // "Dados até": data mais recente de atualização registrada na base
+  let best=null;
+  for(const r of D.base.concat(D.canais)){const s=(r.atualizado_em||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(s)&&(!best||s>best))best=s}
+  if(best){const[a,m,d]=best.split('-').map(Number);DATA_DIA={ano:a,mes:m,dia:d}}
+  const ps=periodos();
+  const alvo=DATA_DIA?DATA_DIA.ano*100+DATA_DIA.mes:null;
+  const p=(alvo&&ps.includes(alvo))?alvo:(ps[ps.length-1]||202601);
+  ANO=Math.floor(p/100);MES=p%100;
+  const h=location.hash.slice(1);if(TABS.includes(h))TAB=h;
+  render();
+}
+fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(init)
+  .catch(()=>{if(window.__DATA__)init(window.__DATA__);else document.querySelector('main').innerHTML='<p class="empty">Não foi possível carregar os dados (data.json). Atualize a página em alguns instantes.</p>'});
+</script>
+</body>
+</html>
