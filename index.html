@@ -227,7 +227,7 @@ body.present .hint-present{display:block}
       <dt>No ritmo · Atenção · Abaixo</dt><dd>No mês em andamento, compara o ritmo com a meta: 100% ou mais fica "No ritmo", de 85% a 99% fica "Atenção" e menos de 85% fica "Abaixo do ritmo". Em mês fechado, compara o resultado final.</dd>
       <dt>Views</dt><dd>Visualizações de página do site e do blog no Google Analytics 4.</dd>
       <dt>Cliques</dt><dd>Sessões no site vindas de todos os canais (pago, orgânico, direto e outros), no GA4.</dd>
-      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio é dividido em 60% pago e 40% orgânico (origem parcialmente estimada), e lead de campanha de franquia não entra.</dd>
+      <dt>MQL</dt><dd>Lead qualificado pelo marketing. Pago: veio de mídia paga. Orgânico: veio de busca, redes sociais, indicação e outros canais sem mídia. No Comercial, desde outubro de 2026, o lead que chega sem registro de onde veio é dividido em 60% pago e 40% orgânico (origem parcialmente estimada). A meta de MQL do Comercial é de 600 no total, somando pago e orgânico.</dd>
       <dt>SQL</dt><dd>MQL aceito pelo time de vendas (Comercial ou Expansão).</dd>
       <dt>Contratos</dt><dd>Contratos fechados, conferidos na planilha oficial de cada área. Reabertura de oportunidade não conta.</dd>
       <dt>Ingressos</dt><dd>Porter Summit, por edição. Conta todos os ingressos emitidos, pagos e gratuitos. Pago é o que teve valor na ticketeria ou foi faturado por fora, direto pela Porter. 2025 e 2026 vêm da lista de aprovados da Sympla, e 2027 vem da Blueticket, onde já estão os ingressos de embaixadores, franqueados e flags faturados pela Matriz. A comparação usa a mesma quantidade de dias antes de cada evento (08/11/2025, 14/11/2026 e 13/11/2027). Em 2025, 200 ingressos foram vendidos no dia do evento anterior: eles já estão dentro do total de 2.833 e não são somados. Venda no evento é todo ingresso vendido de 12 a 14/11/2026, na bilheteria ou pelo link da Blueticket. A meta de 2027 é de participantes no total; a de pagantes ainda será definida. Esta aba não muda com o seletor de mês.</dd>
@@ -258,7 +258,7 @@ const DEF={
     {id:'cliques',label:'Cliques',sub:'Sessões vindas de todos os canais',parts:[['Cliques (todos os canais)']]},
   ]},
   comercial:{nome:'Comercial',frente:'Comercial',kpis:[
-    {id:'mql',label:'MQL',sub:'Leads qualificados pelo marketing',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico'],['MQL sem rastro','Sem origem',true]]},
+    {id:'mql',label:'MQL',sub:'Leads qualificados pelo marketing',metaGeral:'MQL pago',parts:[['MQL pago','Pago'],['MQL orgânico','Orgânico'],['MQL sem rastro','Sem origem',true]]},
     {id:'sql',label:'SQL',sub:'Leads aceitos pelo time comercial',parts:[['SQL pago','Pago'],['SQL orgânico','Orgânico'],['SQL sem rastro','Sem origem',true]]},
     {id:'contratos',label:'Contratos',sub:'Fechados no mês, sem reabertura',parts:[['Contratos Inbound','Inbound'],['Contratos Eventos','Eventos'],['Contratos Embaixadores','Embaixadores']]},
   ]},
@@ -329,7 +329,9 @@ function valor(fk,k,mes){
   if(tri||soTotal) parts.forEach(p=>{p.meta=null}); // a meta é do total de Marketing, não de cada origem
   const real=reals.every(v=>v==null)?null:reals.reduce((a,v)=>a+(v||0),0);
   const metaFaltando=!tri&&!soTotal&&metas.some(v=>v==null)&&metas.some(v=>v!=null);
-  const metaBase=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
+  let metaBase=metas.every(v=>v==null)?null:metas.reduce((a,v)=>a+(v||0),0);
+  // MQL do Comercial: a meta geral é a da diretoria (600), guardada na linha do pago; a meta do orgânico é folga e não soma
+  if(k.metaGeral&&!tri){const mg=row(f,k.metaGeral,mes);if(mg&&mg.meta!=null)metaBase=mg.meta;}
   const meta=tri?.mesRecuperacao?.[mes]??metaBase;
   const recup=meta!=null&&metaBase!=null?meta-metaBase:0;
   const and=emAndamento(mes);
