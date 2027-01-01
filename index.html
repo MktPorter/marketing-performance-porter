@@ -391,10 +391,32 @@ function kpiCard(fk,k){
   return `<article class="card kpi">
     <div class="card-head"><div><h3>${k.label}</h3><p class="sub">${k.sub}</p></div>${pill(c)}</div>
     <div class="big num">${fmt(v.real)}</div>
-    <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
+    <div class="of">${v.meta!=null?`de <b class="num">${fmt(v.meta)}</b> ${k.metaGeral?'da meta oficial':k.parts.length>1?'da meta geral':'na meta'}`:v.cmp?`no total · a meta existe só para ${esc(c.lbl)}: <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b>${c.ratio!=null&&!c.and?' ('+pct(c.ratio)+')':''}`:'sem meta no mês'}</div>
     ${bullet(c)}
     <div class="legend"><span><i class="sw real"></i>Resultado</span>${c.and?'<span><i class="sw proj"></i>Ritmo até o fim do mês</span>':''}${c.meta?'<span><i class="sw meta"></i>Meta</span>':''}</div>
-    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}${estimada(fk,k,ANO,MES)?`<p class="note muted" style="font-size:.72rem">${NOTA_ESTIMADA}</p>`:''}</article>`;
+    ${noteTxt(c,k)}${yoyTxt(fk,k,MES)}${s&&s.meta?`<p class="note">${esc(s.lbl)}: <b class="num">${fmt(s.real)}</b> de <b class="num">${fmt(s.meta)}</b> na meta${s.ratio!=null?' · <b>'+pct(s.ratio)+'</b>'+(s.and?' no ritmo':''):''} ${pill(s)}</p>`:''}${triHtml}${split}${compostaTxt(fk,k,v)}${estimada(fk,k,ANO,MES)?`<p class="note muted" style="font-size:.72rem">${NOTA_ESTIMADA}</p>`:''}</article>`;
+}
+
+/* Meta composta do MQL do Comercial: pago (meta 600) + orgânico (folga, meta da Base). Só acompanhamento: quem define "meta batida" é a meta oficial da diretoria (600 no total). */
+function composta(mes){
+  const f=DEF.comercial.frente, p=row(f,'MQL pago',mes), o=row(f,'MQL orgânico',mes);
+  if(!p||!o||p.meta==null||o.meta==null) return null;
+  const real=(p.real==null&&o.real==null)?null:(p.real||0)+(o.real||0);
+  return{pr:p.real,pm:p.meta,or:o.real,om:o.meta,real,meta:p.meta+o.meta};
+}
+function compostaTxt(fk,k,v){
+  if(!k.metaGeral) return '';
+  const c=composta(MES); if(!c||c.real==null) return '';
+  const and=emAndamento(MES), ref=and?c.real/DATA_DIA.dia*diasNoMes(MES):c.real;
+  return `<p class="note muted">Meta composta (acompanhamento interno, pago ${fmt(c.pm)} + orgânico ${fmt(c.om)}): <b class="num">${fmt(c.real)}</b> de <b class="num">${fmt(c.meta)}</b> · <b>${pct(ref/c.meta)}</b>${and?' no ritmo':''}. A meta oficial é ${fmt(v.meta)} no total.</p>`;
+}
+function compostaTabela(){
+  const ms=[];for(let m=1;m<=12;m++){const c=composta(m);if(c&&c.real!=null)ms.push([m,c])}
+  if(!ms.length) return '';
+  const cel=(r,m)=>r==null?'<td class="r">–</td>':`<td class="r"><b class="num">${fmt(r)}</b> <small class="muted">/ ${fmt(m)} · ${pct(r/m)}</small></td>`;
+  const rows=ms.map(([m,c])=>{const mg=row(DEF.comercial.frente,'MQL pago',m).meta;return`<tr><td>${MESES[m-1]}${emAndamento(m)?'*':''}</td>${cel(c.real,mg)}${cel(c.pr,c.pm)}${cel(c.or,c.om)}${cel(c.real,c.meta)}</tr>`}).join('');
+  return `<div class="section-title"><h2>MQL: meta oficial e meta composta</h2><p>A meta oficial da diretoria é ${fmt(row(DEF.comercial.frente,'MQL pago',ms[ms.length-1][0]).meta)} no total e é ela que define meta batida. A composta soma a folga de orgânico e serve só para acompanhar.</p></div>
+  <article class="card"><div style="overflow-x:auto"><table style="min-width:620px"><thead><tr><th>Mês</th><th class="r">Total · meta oficial</th><th class="r">Pago · meta</th><th class="r">Orgânico · meta de folga</th><th class="r">Total · meta composta</th></tr></thead><tbody>${rows}</tbody></table></div>${ms.some(([m])=>emAndamento(m))?'<p class="note muted">* Mês em andamento.</p>':''}</article>`;
 }
 
 /* ---------- Manchetes (copy) ---------- */
@@ -534,6 +556,7 @@ function renderFrente(fk){
   <div class="section-title"><h2>Tendência do ano</h2><p>Passe o mouse nas barras para ver os números</p></div>${serieChart(fk)}`;
   if(fk==='site') html+=`<div class="section-title"><h2>Cliques por canal</h2><p>Agrupado a partir dos canais do GA4</p></div><div class="grid g2">${canais()}${canaisSerie()}</div>`;
   else html+=`<div class="section-title"><h2>Funil</h2><p>Conversão entre as etapas no mês</p></div>${funil(fk)}`;
+  if(fk==='comercial') html+=compostaTabela();
   document.getElementById('s-'+fk).innerHTML=html;
 }
 
